@@ -14,6 +14,11 @@ module.exports = (sequelize, DataTypes) => {
     }
   }
   User.init({
+    id: {
+      type: DataTypes.UUID,
+      primaryKey: true,
+      autoIncrement: true
+    },
     login: DataTypes.STRING,
     password: DataTypes.STRING,
     nickname: DataTypes.STRING,
