@@ -1,5 +1,6 @@
 import { Router } from "express";
 import * as authController from "../controllers/auth.controller.js";
+import { validateUserCredentials } from "../validators/auth.validator.js";
 
 const router = Router();
 
@@ -9,7 +10,6 @@ const router = Router();
  *   post:
  *     tags:
  *       - Auth
- *       - Login
  *     summary:
  *          Endpoint to receive tokens from
  *     responses:
@@ -20,6 +20,6 @@ const router = Router();
  *       401:
  *         description: Unauthorized
  */
-router.get("/login", authController.login);
+router.post("/login", validateUserCredentials, authController.login);
 
 export default router;
