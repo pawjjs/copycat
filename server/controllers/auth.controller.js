@@ -18,4 +18,8 @@ const login = async (req, res) => {
 	res.json({ accessToken });
 };
 
+const register = async (req, res) => {
+
+}
+
 export { login };
