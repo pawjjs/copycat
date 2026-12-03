@@ -8,13 +8,12 @@ export async function register(login, password, nickname, is_guest, role){
     const existingData = await userRepo.findByLoginOrNickname(cleanLogin, cleanNickname);
     if (existingData) {
         if (existingData.login === cleanLogin) {
-            throw new Error('This login is already taken.');
+            throw Object.assign(new Error('This login is already taken.'), { status: 409 });
         }
         if (existingData.nickname === cleanNickname) {
-            throw new Error('This nickname is already taken.');
+            throw Object.assign(new Error('This nickname is already taken.'), { status: 409 });
         }
     }
     const passwordHash = await argon2.hash(password);
     return await userRepo.register(login, passwordHash, nickname, is_guest, role);
-
 }
