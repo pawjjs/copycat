@@ -6,11 +6,12 @@ const login = async (req, res) => {
 
 const register = async (req, res) => {
 	try{
-		const { login, password, nickname, is_guest } = req.body;
-		const newUser = await authService.register(login, password, nickname, is_guest);
+		const { login, password, nickname, is_guest} = req.body;
+		const newUser = await authService.register(login, password, nickname, is_guest, "User");
 		const { password: _, ...user } = newUser.toJSON();
-		res.status.json({user});
+		res.status(201).json({ user });
 	} catch(error) {
+		//console.error('Register error: ', error)
 		if (error.status) {
 			return res.status(error.status).json({ error: error.message });
 		}
