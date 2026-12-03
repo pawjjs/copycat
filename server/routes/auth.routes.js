@@ -24,24 +24,35 @@ router.get("/login", authController.login);
 
 /**
  * @openapi
- * '/auth/register':
+ * /auth/register:
  *   post:
  *     tags:
  *       - Auth
  *       - Register
- *     summary:
- *          Register new user
+ *     summary: Register new user
  *     requestBody:
  *       required: true
  *       content:
  *         application/json:
- *             schema:
+ *           schema:
  *             type: object
- *             required: [login, password, nickname]
+ *             required:
+ *               - login
+ *               - password
+ *               - nickname
  *             properties:
- *               login: { type: string }
- *               password: { type: string }
- *               nickname: { type: string }
+ *               login:
+ *                 type: string
+ *                 example: jan_kowalski
+ *               password:
+ *                 type: string
+ *                 example: TajneHaslo123!
+ *               nickname:
+ *                 type: string
+ *                 example: Janek
+ *               is_guest:
+ *                 type: boolean
+ *                 example: false
  *     responses:
  *       201:
  *         description: User created
