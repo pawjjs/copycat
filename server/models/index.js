@@ -2,6 +2,7 @@ import Sequelize from 'sequelize';
 import { getEnv } from '../config/config.js';
 import initLobbyModel from './lobby.js';
 import initPlayerModel from './player.js';
+import initUserModel from './user.js';
 
 const config = getEnv('DATABASE_DEVELOPMENT');
 
@@ -16,6 +17,7 @@ if (config.use_env_variable) {
 const db = {
     lobby: initLobbyModel(sequelize, Sequelize.DataTypes),
     player: initPlayerModel(sequelize, Sequelize.DataTypes),
+    user: initUserModel(sequelize, Sequelize.DataTypes),
 };
 Object.keys(db).forEach(modelName => {
     if (db[modelName].associate) {
