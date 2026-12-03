@@ -15,5 +15,5 @@ export async function register(login, password, nickname, is_guest, role){
         }
     }
     const passwordHash = await argon2.hash(password);
-    return await userRepo.register(login, passwordHash, nickname, is_guest, role);
+    return await userRepo.register(cleanLogin, passwordHash, cleanNickname, is_guest, role);
 }
