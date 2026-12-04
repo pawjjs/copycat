@@ -2,6 +2,7 @@
 import {ref} from 'vue'
 const username = ref('')
 const password = ref('')
+const emit = defineEmits(['cancel'])
 </script>
 
 <template>
@@ -16,7 +17,7 @@ const password = ref('')
       <input v-model="password" type="password" />
     </label>
     <div class="btn-container">
-      <button type="button">Cancel</button>
+      <button type="button" @click="emit('cancel')">Cancel</button>
       <button type="submit">Sign In</button>
     </div>
   </form>

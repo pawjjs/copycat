@@ -1,12 +1,22 @@
-<script setup></script>
+<script setup>
+import {ref} from 'vue'
+import SignInForm from './components/SignInForm.vue'
+const showSignIn = ref(false)
+</script>
 
 <template>
-  <h1>KALAMBURY MULTIPLAYER</h1>
-  <p>Sign in or sth</p>
-  <div class="btn-container">
-    <button type="button">Sign in</button>
-    <button type="button">Guest</button>
+  <div class="main-container" v-if="!showSignIn">
+    <h1>KALAMBURY MULTIPLAYER</h1>
+    <p>Sign in or sth</p>
+    <div class="btn-container">
+      <button type="button" @click="showSignIn = true">Sign in</button>
+      <button type="button">Guest</button>
+    </div>
   </div>
+  <SignInForm
+      v-else
+      @cancel="showSignIn = false"
+  />
 </template>
 
 <style scoped>
