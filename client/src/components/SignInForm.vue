@@ -3,25 +3,27 @@ import {ref} from 'vue'
 const username = ref('')
 const password = ref('')
 const emit = defineEmits(['cancel'])
+function handleSignIn() {
+  console.log('przekazywanie danych yay')
+}
 </script>
 
 <template>
-  <form class="signin-form">
+  <form class="signin-form" @submit.prevent="handleSignIn">
     <h1>Sign in</h1>
     <label>
       Username:
-      <input v-model="username" />
+      <input v-model="username" required />
     </label>
     <label>
       Password:
-      <input v-model="password" type="password" />
+      <input v-model="password" type="password" required />
     </label>
     <div class="btn-container">
       <button type="button" @click="emit('cancel')">Cancel</button>
       <button type="submit">Sign In</button>
     </div>
   </form>
-
 </template>
 
 <style scoped>
