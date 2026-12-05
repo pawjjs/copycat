@@ -1,67 +1,67 @@
 import * as lobbyService from "../services/lobby.service.js";
 
-export async function getLobbies(req, res){
-    const lobbies = await lobbyService.getAllLobbies();
-    res.json(lobbies);
+export async function getLobbies(req, res) {
+	const lobbies = await lobbyService.getAllLobbies();
+	res.json(lobbies);
 }
 
-export async function getLobby(req, res){
-    const lobbyId = parseInt(req.params.id);
-    const lobby = await lobbyService.getLobbyById(lobbyId);
+export async function getLobby(req, res) {
+	const lobbyId = parseInt(req.params.id);
+	const lobby = await lobbyService.getLobbyById(lobbyId);
 
-    if (!lobby) {
-        return res.status(404).json({error: 'Lobby not found'});
-    }
-    res.json(lobby);
+	if (!lobby) {
+		return res.status(404).json({ error: "Lobby not found" });
+	}
+	res.json(lobby);
 }
 
-export async function createLobby(req, res){
-    const lobby = await lobbyService.createLobby();
+export async function createLobby(req, res) {
+	const lobby = await lobbyService.createLobby();
 
-    res.json(lobby);
+	res.json(lobby);
 }
 
-export async function joinLobby(req, res){
-    const lobbyId = parseInt(req.params.id);
-    const { playerId } = req.body ?? {};
+export async function joinLobby(req, res) {
+	const lobbyId = parseInt(req.params.id);
+	const { playerId } = req.body ?? {};
 
-    const result = await lobbyService.joinLobby(lobbyId, parseInt(playerId));
-    if (!result) {
-        return res.status(404).json({error: 'Lobby or Player not found'}); // do rozdzielenia za pomocą errorów
-    }
-    res.json({
-        message: `Player ${result.joinedPlayer.name} joined lobby: ${lobbyId}`,
-        joinedPlayer: result.joinedPlayer,
-        lobby: result.lobby
-    });
+	const result = await lobbyService.joinLobby(lobbyId, parseInt(playerId));
+	if (!result) {
+		return res.status(404).json({ error: "Lobby or Player not found" }); // do rozdzielenia za pomocą errorów
+	}
+	res.json({
+		message: `Player ${result.joinedPlayer.name} joined lobby: ${lobbyId}`,
+		joinedPlayer: result.joinedPlayer,
+		lobby: result.lobby,
+	});
 }
 
-export async function leaveLobby(req, res){
-    const lobbyId = parseInt((req.params.id));
-    const { playerId } = req.body ?? {};
+export async function leaveLobby(req, res) {
+	const lobbyId = parseInt(req.params.id);
+	const { playerId } = req.body ?? {};
 
-    const result = await lobbyService.leaveLobby(lobbyId, parseInt(playerId));
-    if (!result) {
-        return res.status(404).json({error: 'Lobby or Player not found'}); // do rozdzielenia za pomocą errorów
-    }
+	const result = await lobbyService.leaveLobby(lobbyId, parseInt(playerId));
+	if (!result) {
+		return res.status(404).json({ error: "Lobby or Player not found" }); // do rozdzielenia za pomocą errorów
+	}
 
-    res.json({
-        message: `Player ${result.removedPlayer.name} leaved lobby ${lobbyId}`,
-        removedPlayer: result.removedPlayerPlayer,
-        lobby: result.lobby
-    });
+	res.json({
+		message: `Player ${result.removedPlayer.name} leaved lobby ${lobbyId}`,
+		removedPlayer: result.removedPlayerPlayer,
+		lobby: result.lobby,
+	});
 }
 
-export async function deleteLobby(req, res){
-    const lobbyId = parseInt(req.params.id);
-    const deletedLobby = await lobbyService.deleteLobby(lobbyId);
+export async function deleteLobby(req, res) {
+	const lobbyId = parseInt(req.params.id);
+	const deletedLobby = await lobbyService.deleteLobby(lobbyId);
 
-    if (!deletedLobby) {
-        return res.status(404).json({ error: "'Lobby not found'y" });
-    }
+	if (!deletedLobby) {
+		return res.status(404).json({ error: "'Lobby not found'y" });
+	}
 
-    res.json({
-        message: `Lobby ${lobbyId} was deleted`,
-        lobby: deletedLobby
-    });
+	res.json({
+		message: `Lobby ${lobbyId} was deleted`,
+		lobby: deletedLobby,
+	});
 }

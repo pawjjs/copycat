@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-import { getEnv } from '../config/config.js';
+import { getEnv } from "../config/config.js";
 
 // TODO: add dummy secret to check against in case of a invalid login
 const login = async (req, res) => {
@@ -12,25 +12,30 @@ const login = async (req, res) => {
 	// TODO: consider some util for this, idk yet
 	const accessToken = jwt.sign(
 		{ username, role, id },
-        getEnv("JWT").jwt_secret
+		getEnv("JWT").jwt_secret,
 	);
 
 	res.json({ accessToken });
 };
 
 const register = async (req, res) => {
-	try{
-		const { login, password, nickname, is_guest} = req.body;
-		const newUser = await authService.register(login, password, nickname, is_guest, "User");
+	try {
+		const { login, password, nickname, is_guest } = req.body;
+		const newUser = await authService.register(
+			login,
+			password,
+			nickname,
+			is_guest,
+			"User",
+		);
 		const { password: _, ...user } = newUser.toJSON();
 		res.status(201).json({ user });
-	} catch(error) {
-		//console.error('Register error: ', error)
+	} catch (error) {
 		if (error.status) {
 			return res.status(error.status).json({ error: error.message });
 		}
-		res.status(500).json({ error: 'Internal server error.' });
+		res.status(500).json({ error: "Internal server error." });
 	}
-}
+};
 
 export { login, register };
