@@ -1,10 +1,9 @@
 import Sequelize from 'sequelize';
-import configData from '../config/config.js';
+import { getEnv } from '../config/config.js';
 import initLobbyModel from './lobby.js';
 import initPlayerModel from './player.js';
 
-const env = process.env.NODE_ENV || 'development';
-const config = configData[env];
+const config = getEnv('DATABASE_DEVELOPMENT');
 
 let sequelize;
 if (config.use_env_variable) {

@@ -2,14 +2,23 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
-export default {
-	development: {
-		username: process.env.POSTGRES_USER,
-		password: process.env.POSTGRES_PASSWORD,
-		database: process.env.POSTGRES_DB,
+const envVariables={
+	DATABASE_DEVELOPMENT: {
+		username: process.env.DB_USER,
+		password: process.env.DB_PASSWORD,
+		database: process.env.DB_NAME,
 		host: process.env.DB_HOST,
 		port: process.env.DB_PORT,
 		dialect: "postgres",
-		jwt_secret: process.env.JWT_SECRET,
 	},
+    JWT: {
+		jwt_secret: process.env.JWT_SECRET,
+    }
 };
+
+const getEnv = (env) => {
+    const envCategory = env || process.env.NODE_ENV;
+    return envVariables[envCategory] || {};
+}
+
+export { getEnv };

@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-import config from "../config/config.js";
+import { getEnv } from '../config/config.js';
 
 // TODO: add dummy secret to check against in case of a invalid login
 const login = async (req, res) => {
@@ -12,7 +12,7 @@ const login = async (req, res) => {
 	// TODO: consider some util for this, idk yet
 	const accessToken = jwt.sign(
 		{ username, role, id },
-		config.development.jwt_secret,
+        getEnv("JWT").jwt_secret
 	);
 
 	res.json({ accessToken });
