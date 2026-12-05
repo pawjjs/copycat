@@ -1,4 +1,4 @@
-import {Router} from "express";
+import { Router } from "express";
 import * as lobbyController from "../controllers/lobby.controller.js";
 
 const router = Router();
