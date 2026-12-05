@@ -1,12 +1,12 @@
 import * as lobbyService from "../services/lobby.service.js";
 
-export async function getLobbies(req, res) {
+export async function getLobbies(_req, res) {
 	const lobbies = await lobbyService.getAllLobbies();
 	res.json(lobbies);
 }
 
 export async function getLobby(req, res) {
-	const lobbyId = parseInt(req.params.id);
+	const lobbyId = parseInt(req.params.id, 10);
 	const lobby = await lobbyService.getLobbyById(lobbyId);
 
 	if (!lobby) {
@@ -15,19 +15,19 @@ export async function getLobby(req, res) {
 	res.json(lobby);
 }
 
-export async function createLobby(req, res) {
+export async function createLobby(_req, res) {
 	const lobby = await lobbyService.createLobby();
 
 	res.json(lobby);
 }
 
 export async function joinLobby(req, res) {
-	const lobbyId = parseInt(req.params.id);
+	const lobbyId = parseInt(req.params.id, 10);
 	const { playerId } = req.body ?? {};
 
-	const result = await lobbyService.joinLobby(lobbyId, parseInt(playerId));
+	const result = await lobbyService.joinLobby(lobbyId, parseInt(playerId, 10));
 	if (!result) {
-		return res.status(404).json({ error: "Lobby or Player not found" }); // do rozdzielenia za pomocą errorów
+		return res.status(404).json({ error: "Lobby or Player not found" });
 	}
 	res.json({
 		message: `Player ${result.joinedPlayer.name} joined lobby: ${lobbyId}`,
@@ -37,12 +37,12 @@ export async function joinLobby(req, res) {
 }
 
 export async function leaveLobby(req, res) {
-	const lobbyId = parseInt(req.params.id);
+	const lobbyId = parseInt(req.params.id, 10);
 	const { playerId } = req.body ?? {};
 
-	const result = await lobbyService.leaveLobby(lobbyId, parseInt(playerId));
+	const result = await lobbyService.leaveLobby(lobbyId, parseInt(playerId, 10));
 	if (!result) {
-		return res.status(404).json({ error: "Lobby or Player not found" }); // do rozdzielenia za pomocą errorów
+		return res.status(404).json({ error: "Lobby or Player not found" });
 	}
 
 	res.json({
@@ -53,7 +53,7 @@ export async function leaveLobby(req, res) {
 }
 
 export async function deleteLobby(req, res) {
-	const lobbyId = parseInt(req.params.id);
+	const lobbyId = parseInt(req.params.id, 10);
 	const deletedLobby = await lobbyService.deleteLobby(lobbyId);
 
 	if (!deletedLobby) {
