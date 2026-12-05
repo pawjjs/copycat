@@ -22,4 +22,43 @@ const router = Router();
  */
 router.post("/login", validateUserCredentials, authController.login);
 
+/**
+ * @openapi
+ * /auth/register:
+ *   post:
+ *     tags:
+ *       - Auth
+ *       - Register
+ *     summary: Register new user
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - login
+ *               - password
+ *               - nickname
+ *             properties:
+ *               login:
+ *                 type: string
+ *                 example: jan_kowalski
+ *               password:
+ *                 type: string
+ *                 example: TajneHaslo123!
+ *               nickname:
+ *                 type: string
+ *                 example: Janek
+ *               is_guest:
+ *                 type: boolean
+ *                 example: false
+ *     responses:
+ *       201:
+ *         description: User created
+ *       409:
+ *         description: Login or nickname is taken
+ */
+router.post("/register", authController.register);
+
 export default router;
