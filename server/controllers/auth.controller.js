@@ -2,7 +2,7 @@ import jwt from "jsonwebtoken";
 import { getEnv } from "../config/config.js";
 
 // TODO: add dummy secret to check against in case of a invalid login
-const login = async (req, res) => {
+const login = async (_req, res) => {
 	// TODO: add db checks and stuff
 	const username = "dummy_username";
 	const role = "dummy_role";
