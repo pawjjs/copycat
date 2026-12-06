@@ -4,7 +4,9 @@
 	"description": "",
 	"main": "app.js",
 	"scripts": {
-		"dev": "nodemon --legacy-watch app.js"
+		"dev": "nodemon --legacy-watch app.js",
+		"db:migrate": "sequelize-cli db:migrate --config config/sequelize-config.cjs",
+		"db:migrate:undo": "sequelize-cli db:migrate:undo --config config/sequelize-config.cjs"
 	},
 	"keywords": [],
 	"author": "",
