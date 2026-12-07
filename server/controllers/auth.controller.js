@@ -2,21 +2,33 @@ import jwt from "jsonwebtoken";
 import { getEnv } from "../config/config.js";
 import * as authService from "../services/auth.service.js";
 
-// TODO: add dummy secret to check against in case of a invalid login
-const login = async (_req, res) => {
-	// TODO: add db checks and stuff
-	const username = "dummy_username";
-	const role = "dummy_role";
-	const id = "dummy_id";
+const generateTokenPair = (data) => {
+	const { jwt_secret, jwt_auth_lifetime, jwt_refresh_lifetime } = getEnv("JWT");
 
-	// TODO: add refresh
-	// TODO: consider some util for this, idk yet
-	const accessToken = jwt.sign(
-		{ username, role, id },
-		getEnv("JWT").jwt_secret,
-	);
+	const accessToken = jwt.sign(data, jwt_secret, {
+		expiresIn: jwt_auth_lifetime,
+	});
 
-	res.json({ accessToken });
+	const refreshToken = jwt.sign({}, jwt_secret, {
+		expiresIn: jwt_refresh_lifetime,
+	});
+
+	return { accessToken, refreshToken };
+};
+
+const login = async (req, res) => {
+	try {
+		const { login, secret } = req.body;
+		const { nickname, role, id } = await authService.login(login, secret);
+
+		const tokens = generateTokenPair({ nickname, role, id });
+
+		res.json(tokens);
+	} catch (e) {
+		return res
+			.status(e.status || 500)
+			.json({ error: !e.status ? "Internal server error." : e.message });
+	}
 };
 
 const register = async (req, res) => {

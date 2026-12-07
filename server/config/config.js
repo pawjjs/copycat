@@ -13,6 +13,8 @@ const envVariables = {
 	},
 	JWT: {
 		jwt_secret: process.env.JWT_SECRET,
+		jwt_auth_lifetime: process.env.JWT_AUTH_LIFETIME_SECONDS,
+		jwt_refresh_lifetime: process.env.JWT_REFRESH_LIFETIME_SECONDS,
 	},
 };
 

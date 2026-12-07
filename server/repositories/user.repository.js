@@ -26,3 +26,11 @@ export async function findByLoginOrNickname(login, nickname) {
 		},
 	});
 }
+
+export async function findByLogin(login) {
+	return User.findOne({
+		where: {
+			login: login,
+		},
+	});
+}

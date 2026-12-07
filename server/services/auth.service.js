@@ -32,4 +32,26 @@ const register = async (login, secret, nickname, is_guest, role) => {
 	);
 };
 
-export { register };
+const login = async (login, secret) => {
+	const cleanLogin = login.trim();
+
+	// that's not really a secret so there is absolutely no pressure to hide this one
+	const DUMMY_HASH =
+		"$argon2i$v=19$m=16,t=2,p=1$MTIzMTIzMTEzNTQ$ozk+gaqd4+In8/B/SnYJvg";
+	const user = await userRepo.findByLogin(cleanLogin);
+
+	// we should always perform the comparison
+	// this way the login's correctness cannot be guessed by the request exec time
+	const hash = user.password || DUMMY_HASH;
+
+	const isSecretValid = await argon2.verify(hash, secret);
+
+	if (!isSecretValid)
+		throw Object.assign(new Error("Invalid credentials provided."), {
+			status: 401,
+		});
+
+	return { nickname: user.nickname, id: user.id, role: user.role };
+};
+
+export { login, register };

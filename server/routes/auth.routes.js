@@ -15,6 +15,22 @@ const router = Router();
  *       - Auth
  *     summary:
  *          Endpoint to receive tokens from
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - login
+ *               - secret
+ *             properties:
+ *               login:
+ *                 type: string
+ *                 example: jan_kowalski
+ *               secret:
+ *                 type: string
+ *                 example: TajneHaslo123!
  *     responses:
  *       200:
  *         description: Success
@@ -31,8 +47,7 @@ router.post("/login", validateUserCredentials, authController.login);
  *   post:
  *     tags:
  *       - Auth
- *       - Register
- *     summary: Register new user
+ *     summary: Register a new user
  *     requestBody:
  *       required: true
  *       content:
@@ -41,7 +56,7 @@ router.post("/login", validateUserCredentials, authController.login);
  *             type: object
  *             required:
  *               - login
- *               - password
+ *               - secret
  *               - nickname
  *             properties:
  *               login:

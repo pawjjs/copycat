@@ -35,5 +35,8 @@ DB_PASSWORD=<value>
 DB_PORT=<value>
 DB_NAME=<value>
 DB_USER=<value>
+
 JWT_SECRET=<value>
+JWT_AUTH_LIFETIME_SECONDS=<value>
+JWT_REFRESH_LIFETIME_SECONDS=<value>
 ```
