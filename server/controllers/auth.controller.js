@@ -1,5 +1,6 @@
 import jwt from "jsonwebtoken";
 import { getEnv } from "../config/config.js";
+import * as authService from "../services/auth.service.js";
 
 // TODO: add dummy secret to check against in case of a invalid login
 const login = async (_req, res) => {
@@ -20,21 +21,14 @@ const login = async (_req, res) => {
 
 const register = async (req, res) => {
 	try {
-		const { login, password, nickname, is_guest } = req.body;
-		const newUser = await authService.register(
-			login,
-			password,
-			nickname,
-			is_guest,
-			"User",
-		);
-		const { password: _, ...user } = newUser.toJSON();
-		res.status(201).json({ user });
+		const { login, secret, nickname, is_guest } = req.body;
+		await authService.register(login, secret, nickname, is_guest, "User");
+
+		res.status(201).json({ message: "Account registered successfully" });
 	} catch (error) {
-		if (error.status) {
-			return res.status(error.status).json({ error: error.message });
-		}
-		res.status(500).json({ error: "Internal server error." });
+		return res
+			.status(error.status || 500)
+			.json({ error: error.message || "Internal server error." });
 	}
 };
 

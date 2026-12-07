@@ -1,6 +1,9 @@
 import { Router } from "express";
 import * as authController from "../controllers/auth.controller.js";
-import { validateUserCredentials } from "../validators/auth.validator.js";
+import {
+	validateUserCreationData,
+	validateUserCredentials,
+} from "../validators/auth.validator.js";
 
 const router = Router();
 
@@ -44,7 +47,7 @@ router.post("/login", validateUserCredentials, authController.login);
  *               login:
  *                 type: string
  *                 example: jan_kowalski
- *               password:
+ *               secret:
  *                 type: string
  *                 example: TajneHaslo123!
  *               nickname:
@@ -59,6 +62,6 @@ router.post("/login", validateUserCredentials, authController.login);
  *       409:
  *         description: Login or nickname is taken
  */
-router.post("/register", authController.register);
+router.post("/register", validateUserCreationData, authController.register);
 
 export default router;

@@ -15,28 +15,47 @@ const createSecretValidatorChain = () =>
 		.notEmpty()
 		.withMessage("Valid secret must be provided");
 
+const createNicknameValidatorChain = () =>
+	body("nickname")
+		.exists()
+		.isString()
+		.notEmpty()
+		.withMessage("Valid nickname must be provided");
+
+const createIsGuestValidatorChain = () =>
+	body("is_guest")
+		.exists()
+		.isBoolean()
+		.withMessage("Valid isGuest boolean must be provided");
+
+// TODO: consider exporting it to a more general validator template for reusability
+const validationFailureHandler = (req, res, next) => {
+	const validationErrors = validationResult(req);
+	if (!validationErrors.isEmpty()) {
+		// Not too wise to be returning all the validation errors on login
+		return res.status(400).json({ message: "Bad request" });
+	}
+
+	next();
+};
+
 const validateUserCredentials = [
 	createLoginValidationChain(),
 	createSecretValidatorChain(),
-	(req, res, next) => {
-		const validationErrors = validationResult(req);
-		if (!validationErrors.isEmpty()) {
-			const errorMessages = validationErrors
-				.array()
-				.map((error) => ({ msg: error.msg }));
+	validationFailureHandler,
+];
 
-			// Not too wise to be returning all the validation errors on login,
-			// TODO: reconsider just returning a bad req, leaving it due to debugging reasons
-			// TODO: consider exporting it to a more general validator template for reusability
-			return res.status(400).json({ errors: errorMessages });
-		}
-
-		next();
-	},
+const validateUserCreationData = [
+	createLoginValidationChain(),
+	createSecretValidatorChain(),
+	createNicknameValidatorChain(),
+	createIsGuestValidatorChain(),
+	validationFailureHandler,
 ];
 
 export {
 	createLoginValidationChain,
 	createSecretValidatorChain,
+	validateUserCreationData,
 	validateUserCredentials,
 };

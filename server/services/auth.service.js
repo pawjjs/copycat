@@ -1,8 +1,8 @@
-/* */
-
 import argon2 from "argon2";
 import * as userRepo from "../repositories/user.repository.js";
-export async function register(login, password, nickname, is_guest, role) {
+
+// TODO: role enum-like obj or at least more checks
+const register = async (login, secret, nickname, is_guest, role) => {
 	const cleanLogin = login.trim();
 	const cleanNickname = nickname.trim();
 
@@ -22,7 +22,7 @@ export async function register(login, password, nickname, is_guest, role) {
 			});
 		}
 	}
-	const passwordHash = await argon2.hash(password);
+	const passwordHash = await argon2.hash(secret);
 	return await userRepo.register(
 		cleanLogin,
 		passwordHash,
@@ -30,4 +30,6 @@ export async function register(login, password, nickname, is_guest, role) {
 		is_guest,
 		role,
 	);
-}
+};
+
+export { register };
