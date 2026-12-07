@@ -1,3 +1,4 @@
+import { UserRole } from "../enums/user.role.enum.js";
 import * as authService from "../services/auth.service.js";
 
 const login = async (req, res) => {
@@ -18,7 +19,13 @@ const login = async (req, res) => {
 const register = async (req, res) => {
 	try {
 		const { login, secret, nickname, is_guest } = req.body;
-		await authService.register(login, secret, nickname, is_guest, "User");
+		await authService.register(
+			login,
+			secret,
+			nickname,
+			is_guest,
+			UserRole.USER,
+		);
 
 		res.status(201).json({ message: "Account registered successfully." });
 	} catch (error) {

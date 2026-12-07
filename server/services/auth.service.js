@@ -1,10 +1,15 @@
 import argon2 from "argon2";
 import jwt from "jsonwebtoken";
 import { getEnv } from "../config/config.js";
+import { UserRole } from "../enums/user.role.enum.js";
 import * as userRepo from "../repositories/user.repository.js";
 
-// TODO: role enum-like obj or at least more checks
 const register = async (login, secret, nickname, is_guest, role) => {
+	if (!Object.hasOwn(UserRole, role))
+		throw Object.assign(new Error("Invalid role specified."), {
+			status: 400,
+		});
+
 	const cleanLogin = login.trim();
 	const cleanNickname = nickname.trim();
 
@@ -12,6 +17,7 @@ const register = async (login, secret, nickname, is_guest, role) => {
 		cleanLogin,
 		cleanNickname,
 	);
+
 	if (existingData) {
 		if (existingData.login === cleanLogin) {
 			throw Object.assign(new Error("This login is already taken."), {
