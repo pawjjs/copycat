@@ -28,6 +28,13 @@ const createIsGuestValidatorChain = () =>
 		.isBoolean()
 		.withMessage("Valid isGuest boolean must be provided");
 
+const createTokenValidatorChain = (tokenName) =>
+	body(tokenName)
+		.optional()
+		.isString()
+		.notEmpty()
+		.withMessage(`Valid ${tokenName} must be provided`);
+
 // TODO: consider exporting it to a more general validator template for reusability
 const validationFailureHandler = (req, res, next) => {
 	const validationErrors = validationResult(req);
@@ -53,9 +60,16 @@ const validateUserCreationData = [
 	validationFailureHandler,
 ];
 
+const validateTokenValidationData = [
+	createTokenValidatorChain("access_token"),
+	createTokenValidatorChain("refresh_token"),
+	validationFailureHandler,
+];
+
 export {
 	createLoginValidationChain,
 	createSecretValidatorChain,
+	validateTokenValidationData,
 	validateUserCreationData,
 	validateUserCredentials,
 };

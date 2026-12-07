@@ -1,4 +1,6 @@
 import argon2 from "argon2";
+import jwt from "jsonwebtoken";
+import { getEnv } from "../config/config.js";
 import * as userRepo from "../repositories/user.repository.js";
 
 // TODO: role enum-like obj or at least more checks
@@ -54,4 +56,29 @@ const login = async (login, secret) => {
 	return { nickname: user.nickname, id: user.id, role: user.role };
 };
 
-export { login, register };
+const generateTokenPair = (data) => {
+	const { jwt_secret, jwt_auth_lifetime, jwt_refresh_lifetime } = getEnv("JWT");
+
+	const access_token = jwt.sign(data, jwt_secret, {
+		expiresIn: +jwt_auth_lifetime,
+	});
+
+	const refresh_token = jwt.sign({}, jwt_secret, {
+		expiresIn: +jwt_refresh_lifetime,
+	});
+
+	return { access_token, refresh_token };
+};
+
+const validateTokenSignature = (token) => {
+	try {
+		const { jwt_secret } = getEnv("JWT");
+		return !!jwt.verify(token, jwt_secret);
+	} catch (_e) {
+		throw Object.assign(new Error("Invalid token."), {
+			status: 401,
+		});
+	}
+};
+
+export { generateTokenPair, login, register, validateTokenSignature };

@@ -1,31 +1,15 @@
-import jwt from "jsonwebtoken";
-import { getEnv } from "../config/config.js";
 import * as authService from "../services/auth.service.js";
-
-const generateTokenPair = (data) => {
-	const { jwt_secret, jwt_auth_lifetime, jwt_refresh_lifetime } = getEnv("JWT");
-
-	const accessToken = jwt.sign(data, jwt_secret, {
-		expiresIn: jwt_auth_lifetime,
-	});
-
-	const refreshToken = jwt.sign({}, jwt_secret, {
-		expiresIn: jwt_refresh_lifetime,
-	});
-
-	return { accessToken, refreshToken };
-};
 
 const login = async (req, res) => {
 	try {
 		const { login, secret } = req.body;
 		const { nickname, role, id } = await authService.login(login, secret);
 
-		const tokens = generateTokenPair({ nickname, role, id });
+		const tokens = authService.generateTokenPair({ nickname, role, id });
 
-		res.json(tokens);
+		res.status(200).json(tokens);
 	} catch (e) {
-		return res
+		res
 			.status(e.status || 500)
 			.json({ error: !e.status ? "Internal server error." : e.message });
 	}
@@ -36,12 +20,42 @@ const register = async (req, res) => {
 		const { login, secret, nickname, is_guest } = req.body;
 		await authService.register(login, secret, nickname, is_guest, "User");
 
-		res.status(201).json({ message: "Account registered successfully" });
+		res.status(201).json({ message: "Account registered successfully." });
 	} catch (error) {
-		return res
+		res
 			.status(error.status || 500)
 			.json({ error: error.message || "Internal server error." });
 	}
 };
 
-export { login, register };
+const validateTokens = async (req, res) => {
+	const { access_token, refresh_token } = req.body;
+
+	let isValid = true;
+
+	try {
+		if (!access_token && !refresh_token) {
+			throw Object.assign(new Error("No tokens provided."), {
+				status: 400,
+			});
+		}
+
+		if (access_token)
+			isValid = isValid && authService.validateTokenSignature(access_token);
+		if (refresh_token)
+			isValid = isValid && authService.validateTokenSignature(refresh_token);
+
+		if (!isValid)
+			throw Object.assign(new Error("Tokens are invalid or expired."), {
+				status: 401,
+			});
+
+		res.status(204).json({ message: "Token ok." });
+	} catch (e) {
+		res
+			.status(e.status || 500)
+			.json({ error: !e.status ? "Internal server error." : e.message });
+	}
+};
+
+export { login, register, validateTokens };
