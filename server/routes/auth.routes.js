@@ -32,7 +32,7 @@ const router = Router();
  *               secret:
  *                 type: string
  *                 format: password
- *                 example: tajnehaslo123!
+ *                 example: TajneHaslo123!
  *     responses:
  *       200:
  *         description: Successfully authenticated. Returns authentication tokens.
