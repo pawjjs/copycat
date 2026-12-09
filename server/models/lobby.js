@@ -10,7 +10,7 @@ export default (sequelize, DataTypes) => {
 		static associate(models) {
 			lobby.hasMany(models.user, {
 				foreignKey: "lobby_id",
-				as: "players",
+				as: "users",
 			});
 		}
 	}

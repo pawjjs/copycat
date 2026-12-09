@@ -21,9 +21,9 @@ export async function joinLobby(lobbyId, userId) {
 		return null;
 	}
 
-	const updatedLobby = await lobbyRepo.assignPlayerToLobby(lobbyId, userId);
+	const updatedLobby = await lobbyRepo.assignUserToLobby(lobbyId, userId);
 	return {
-		joinedPlayer: { id: user.id, nickname: user.nickname },
+		joinedUser: { id: user.id, nickname: user.nickname },
 		lobby: updatedLobby,
 	};
 }
@@ -36,9 +36,9 @@ export async function leaveLobby(lobbyId, userId) {
 		return null;
 	}
 
-	const updatedLobby = await lobbyRepo.assignPlayerToLobby(null, userId);
+	const updatedLobby = await lobbyRepo.assignUserToLobby(null, userId);
 	return {
-		removedPlayer: { id: user.id, nickname: user.nickname },
+		removedUser: { id: user.id, nickname: user.nickname },
 		lobby: updatedLobby,
 	};
 }

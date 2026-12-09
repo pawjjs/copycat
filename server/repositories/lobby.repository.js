@@ -5,7 +5,7 @@ const { lobby: Lobby, user: User } = dbModule;
 const lobbyInclude = [
 	{
 		model: User,
-		as: "players",
+		as: "users",
 		attributes: ["id", "nickname", "is_guest"],
 	},
 ];
@@ -29,7 +29,7 @@ export async function create() {
 	return await findById(newLobby.id);
 }
 
-export async function assignPlayerToLobby(lobbyId, userId) {
+export async function assignUserToLobby(lobbyId, userId) {
 	const user = await User.findByPk(userId);
 	if (!user) return null;
 
