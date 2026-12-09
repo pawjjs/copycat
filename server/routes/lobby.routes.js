@@ -71,6 +71,7 @@ router.post("/create", lobbyController.createLobby);
  *         required: true
  *         schema:
  *           type: integer
+ *           example: 1
  *     requestBody:
  *       description: Choose player to join
  *       required: true
@@ -79,11 +80,12 @@ router.post("/create", lobbyController.createLobby);
  *           schema:
  *             type: object
  *             required:
- *               - playerId
+ *               - userId
  *             properties:
- *               playerId:
- *                 type: integer
- *                 example: 0
+ *               userId:
+ *                 type: string
+ *                 format: uuid
+ *                 example: 550e8400-e29b-41d4-a716-446655440000
  *     responses:
  *       200:
  *         description: Success
@@ -107,6 +109,7 @@ router.post("/:id/join", lobbyController.joinLobby);
  *         required: true
  *         schema:
  *           type: integer
+ *           example: 1
  *     requestBody:
  *       description: Choose player to leave
  *       required: true
@@ -115,11 +118,12 @@ router.post("/:id/join", lobbyController.joinLobby);
  *           schema:
  *             type: object
  *             required:
- *               - playerId
+ *               - userId
  *             properties:
- *               playerId:
- *                 type: integer
- *                 example: 0
+ *               userId:
+ *                 type: string
+ *                 format: uuid
+ *                 example: 550e8400-e29b-41d4-a716-446655440000
  *     responses:
  *       200:
  *         description: Success
