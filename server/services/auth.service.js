@@ -50,11 +50,11 @@ const login = async (login, secret) => {
 
 	// we should always perform the comparison
 	// this way the login's correctness cannot be guessed by the request exec time
-	const hash = user.password || DUMMY_HASH;
+	const hash = user?.password || DUMMY_HASH;
 
 	const isSecretValid = await argon2.verify(hash, secret);
 
-	if (!isSecretValid)
+	if (!user || !isSecretValid)
 		throw Object.assign(new Error("Invalid credentials provided."), {
 			status: 401,
 		});
