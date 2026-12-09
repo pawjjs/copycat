@@ -98,11 +98,11 @@ router.post("/:id/join", lobbyController.joinLobby);
 
 /**
  * @openapi
- * /lobbies/{id}/leave:
+ * /lobbies/{id}/kick:
  *   delete:
  *     tags:
  *       - Lobby
- *     summary: Leave lobby by id
+ *     summary: Kick user from lobby by id
  *     parameters:
  *       - name: id
  *         in: path
@@ -111,7 +111,7 @@ router.post("/:id/join", lobbyController.joinLobby);
  *           type: integer
  *           example: 1
  *     requestBody:
- *       description: Choose player to leave
+ *       description: Choose user to kick
  *       required: true
  *       content:
  *         application/json:
@@ -132,7 +132,7 @@ router.post("/:id/join", lobbyController.joinLobby);
  *       404:
  *         description: Not found
  */
-router.delete("/:id/leave", lobbyController.leaveLobby);
+router.delete("/:id/kick", lobbyController.kickFromLobby);
 
 /**
  * @openapi

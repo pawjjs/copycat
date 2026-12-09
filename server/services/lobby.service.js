@@ -34,27 +34,39 @@ export async function joinLobby(lobbyId, userId) {
 	};
 }
 
-export async function leaveLobby(lobbyId, userId) {
+
+// TODO: Later kicking should be only available for admins and lobby owners
+export async function kickUserFromLobby(lobbyId, userId) {
 	const lobby = await lobbyRepo.findById(lobbyId);
-	const user = await userRepo.findById(userId);
 
 	if (!lobby) {
 		return { error: "Lobby not found", status: 404 };
 	}
+
+	const user = await userRepo.findById(userId);
+
 	if (!user) {
 		return { error: "User not found", status: 404 };
 	}
-	if (user.lobby_id === lobbyId) {
-		return { error: "User is already in this lobby", status: 409 };
+	if (user.lobby_id !== lobbyId) {
+		return { error: "User is not in this lobby", status: 409 };
 	}
 
-	if (user.lobby_id === lobbyId) {
-		throw Object.assign(new Error("User is already in this lobby"), { status: 409 });
+	const { removed, lobby: updatedLobby } = await lobbyRepo.removeUserFromLobby(
+		lobbyId,
+		userId,
+	);
+
+	if (!removed) {
+		return { error: "User is no longer in this lobby", status: 409 };
 	}
 
-	const updatedLobby = await lobbyRepo.assignUserToLobby(null, userId);
+	if (!updatedLobby) {
+		return { error: "Lobby was deleted during the operation", status: 404 };
+	}
+
 	return {
-		removedUser: { id: user.id, nickname: user.nickname },
+		kickedUser: { id: user.id, nickname: user.nickname },
 		lobby: updatedLobby,
 	};
 }
