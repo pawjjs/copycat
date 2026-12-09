@@ -8,7 +8,9 @@ export default (sequelize, DataTypes) => {
 		 * The `models/index` file will call this method automatically.
 		 */
 		static associate(_models) {
-			// define association here
+			user.belongsTo(_models.lobby, {
+				foreignKey: "lobby_id",
+			});
 		}
 	}
 
@@ -24,6 +26,10 @@ export default (sequelize, DataTypes) => {
 			nickname: DataTypes.STRING,
 			is_guest: DataTypes.BOOLEAN,
 			role: DataTypes.STRING,
+			lobby_id: {
+				type: DataTypes.INTEGER,
+				allowNull: true,
+			},
 		},
 		{
 			sequelize,
