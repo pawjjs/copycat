@@ -6,7 +6,7 @@ const lobbyInclude = [
 	{
 		model: User,
 		as: "users",
-		attributes: ["id", "nickname", "is_guest"],
+		attributes: ["id", "nickname"],
 	},
 ];
 
