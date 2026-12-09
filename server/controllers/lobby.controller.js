@@ -41,7 +41,7 @@ export async function joinLobby(req, res) {
 	});
 }
 
-export async function leaveLobby(req, res) {
+export async function kickFromLobby(req, res) {
 	const lobbyId = parseInt(req.params.id, 10);
 	const userId = req.body?.userId;
 
@@ -49,14 +49,14 @@ export async function leaveLobby(req, res) {
 		return res.status(400).json({ error: "userId is required" });
 	}
 
-	const result = await lobbyService.leaveLobby(lobbyId, userId);
+	const result = await lobbyService.kickUserFromLobby(lobbyId, userId);
 	if (result.error) {
 		return res.status(result.status).json({ error: result.error });
 	}
 
 	res.json({
-		message: `Player ${result.removedUser.nickname} leaved lobby ${lobbyId}`,
-		removedUser: result.removedUser,
+		message: `User ${result.kickedUser.nickname} was kicked from lobby ${lobbyId}`,
+		kickedUser: result.kickedUser,
 		lobby: result.lobby,
 	});
 }

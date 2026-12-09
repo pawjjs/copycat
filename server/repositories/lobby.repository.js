@@ -38,6 +38,25 @@ export async function assignUserToLobby(lobbyId, userId) {
 	return await findById(lobbyId);
 }
 
+export async function removeUserFromLobby(lobbyId, userId) {
+	const [affectedRows] = await User.update(
+		{ lobby_id: null },
+		{
+			where: {
+				id: userId,
+				lobby_id: lobbyId,
+			},
+		},
+	);
+
+	if (affectedRows === 0) {
+		return { removed: false, lobby: null };
+	}
+
+	const lobby = await findById(lobbyId);
+	return { removed: true, lobby };
+}
+
 export async function removeLobbyById(lobbyId) {
 	const lobby = await findById(lobbyId);
 	if (!lobby) {
