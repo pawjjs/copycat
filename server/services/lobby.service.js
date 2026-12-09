@@ -1,5 +1,5 @@
 import * as lobbyRepo from "../repositories/lobby.repository.js";
-import * as playerRepo from "../repositories/player.repository.js";
+import * as userRepo from "../repositories/user.repository.js";
 
 export async function getAllLobbies() {
 	return await lobbyRepo.findAll();
@@ -13,32 +13,32 @@ export async function createLobby() {
 	return await lobbyRepo.create();
 }
 
-export async function joinLobby(lobbyId, playerId) {
+export async function joinLobby(lobbyId, userId) {
 	const lobby = await lobbyRepo.findById(lobbyId);
-	const player = await playerRepo.findById(playerId);
+	const user = await userRepo.findById(userId);
 
-	if (!lobby || !player) {
+	if (!lobby || !user) {
 		return null;
 	}
 
-	const updatedLobby = await lobbyRepo.assignPlayerToLobby(lobbyId, playerId);
+	const updatedLobby = await lobbyRepo.assignPlayerToLobby(lobbyId, userId);
 	return {
-		joinedPlayer: player,
+		joinedPlayer: { id: user.id, nickname: user.nickname },
 		lobby: updatedLobby,
 	};
 }
 
-export async function leaveLobby(lobbyId, playerId) {
+export async function leaveLobby(lobbyId, userId) {
 	const lobby = await lobbyRepo.findById(lobbyId);
-	const player = await playerRepo.findById(playerId);
+	const user = await userRepo.findById(userId);
 
-	if (!lobby || !player) {
+	if (!lobby || !user) {
 		return null;
 	}
 
-	const updatedLobby = await lobbyRepo.assignPlayerToLobby(null, playerId);
+	const updatedLobby = await lobbyRepo.assignPlayerToLobby(null, userId);
 	return {
-		removedPlayer: player,
+		removedPlayer: { id: user.id, nickname: user.nickname },
 		lobby: updatedLobby,
 	};
 }

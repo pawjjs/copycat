@@ -8,7 +8,7 @@ export default (sequelize, DataTypes) => {
 		 * The `models/index` file will call this method automatically.
 		 */
 		static associate(models) {
-			lobby.hasMany(models.player, {
+			lobby.hasMany(models.user, {
 				foreignKey: "lobby_id",
 				as: "players",
 			});

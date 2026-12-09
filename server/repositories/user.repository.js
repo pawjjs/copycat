@@ -19,6 +19,10 @@ export async function register(
 	});
 }
 
+export async function findById(id) {
+	return User.findByPk(id);
+}
+
 export async function findByLoginOrNickname(login, nickname) {
 	return User.findOne({
 		where: {
