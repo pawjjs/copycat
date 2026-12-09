@@ -38,3 +38,25 @@ export async function findByLogin(login) {
 		},
 	});
 }
+
+
+export async function leaveLobbyById(userId) {
+	const [affectedRows] = await User.update(
+		{ lobby_id: null },
+		{
+			where: {
+				id: userId,
+			},
+		},
+	);
+	return affectedRows > 0;
+}
+
+export async function deleteById(userId) {
+	const deletedRows = await User.destroy({
+		where: {
+			id: userId,
+		},
+	});
+	return deletedRows > 0;
+}
