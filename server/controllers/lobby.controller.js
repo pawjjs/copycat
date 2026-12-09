@@ -35,8 +35,8 @@ export async function joinLobby(req, res) {
 		// TODO: Make diffrent errors for lobby not fount and player not found
 	}
 	res.json({
-		message: `Player ${result.joinedPlayer.nickname} joined lobby: ${lobbyId}`,
-		joinedPlayer: result.joinedPlayer,
+		message: `Player ${result.joinedUser.nickname} joined lobby: ${lobbyId}`,
+		joinedUser: result.joinedUser,
 		lobby: result.lobby,
 	});
 }
@@ -56,8 +56,8 @@ export async function leaveLobby(req, res) {
 	}
 
 	res.json({
-		message: `Player ${result.removedPlayer.nickname} leaved lobby ${lobbyId}`,
-		removedPlayer: result.removedPlayer,
+		message: `Player ${result.removedUser.nickname} leaved lobby ${lobbyId}`,
+		removedUser: result.removedUser,
 		lobby: result.lobby,
 	});
 }
@@ -67,7 +67,7 @@ export async function deleteLobby(req, res) {
 	const deletedLobby = await lobbyService.deleteLobby(lobbyId);
 
 	if (!deletedLobby) {
-		return res.status(404).json({ error: "'Lobby not found'y" });
+		return res.status(404).json({ error: "Lobby not found" });
 	}
 
 	res.json({
