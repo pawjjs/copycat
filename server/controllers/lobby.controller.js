@@ -23,7 +23,7 @@ export async function createLobby(_req, res) {
 
 export async function joinLobby(req, res) {
 	const lobbyId = parseInt(req.params.id, 10);
-	const userId= req.body?.userId;
+	const userId = req.body?.userId;
 
 	if (!userId) {
 		return res.status(400).json({ error: "userId is required" });

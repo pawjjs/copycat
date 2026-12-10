@@ -34,7 +34,6 @@ export async function joinLobby(lobbyId, userId) {
 	};
 }
 
-
 // TODO: Later kicking should be only available for admins and lobby owners
 export async function kickUserFromLobby(lobbyId, userId) {
 	const lobby = await lobbyRepo.findById(lobbyId);
