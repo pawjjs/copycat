@@ -68,3 +68,11 @@ export async function removeLobbyById(lobbyId) {
 	});
 	return lobby;
 }
+
+export async function updateStatus(lobbyId, status) {
+	const [affectedRows] = await Lobby.update(
+		{ status },
+		{ where: { id: lobbyId } },
+	);
+	return affectedRows > 0;
+}
