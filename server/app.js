@@ -4,9 +4,45 @@ import swaggerUi from "swagger-ui-express";
 import authRoutes from "./routes/auth.routes.js";
 import lobbyRoutes from "./routes/lobby.routes.js";
 import userRoutes from "./routes/user.routes.js";
+import {WebSocketServer} from "ws";
+import http from "http";
 
 const app = express();
 const PORT = 3000;
+
+const server = http.createServer(app);
+const webSocketServer = new WebSocketServer({
+	server: server
+});
+
+const clients = {};
+
+webSocketServer.on('connection', (client) =>{
+	client.send('Hello Client');
+	client.on('message', (message) =>{
+		const data = JSON.parse(message);
+
+		if (data.type === "AUTH") {
+			clients[data.id] = client;
+		}
+
+		if (data.type === "MSG") {
+			const recipient = clients[data.to];
+
+			if (recipient && recipient.readyState === 1) {
+				recipient.send(data.content)
+			}
+		}
+	});
+
+	client.on("close", () => {
+		for (const id in clients) {
+			if (clients[id] === client) {
+				delete clients[id];
+			}
+		}
+	});
+});
 
 app.use(express.json());
 
@@ -29,6 +65,6 @@ app.use("/lobbies", lobbyRoutes);
 app.use("/auth", authRoutes);
 app.use("/users", userRoutes);
 
-app.listen(PORT);
+server.listen(PORT);
 
 // Kocham js!
