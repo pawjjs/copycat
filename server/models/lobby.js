@@ -14,7 +14,7 @@ export default (sequelize, DataTypes) => {
 			});
 		}
 	}
-// TODO: need to change lobby id how it works, maybe UUID
+	// TODO: need to change lobby id how it works, maybe UUID
 	lobby.init(
 		{
 			id: {

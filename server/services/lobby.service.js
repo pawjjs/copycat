@@ -1,6 +1,6 @@
+import { initGame } from "../game/game.manager.js";
 import * as lobbyRepo from "../repositories/lobby.repository.js";
 import * as userRepo from "../repositories/user.repository.js";
-import { initGame } from "../game/game.manager.js";
 
 export async function getAllLobbies() {
 	return await lobbyRepo.findAll();
@@ -34,7 +34,6 @@ export async function joinLobby(lobbyId, userId) {
 		lobby: updatedLobby,
 	};
 }
-
 
 // TODO: Later kicking should be only available for admins and lobby owners
 export async function kickUserFromLobby(lobbyId, userId) {
@@ -76,16 +75,15 @@ export async function deleteLobby(lobbyId) {
 	return await lobbyRepo.removeLobbyById(lobbyId);
 }
 
-
-export async function startLobbyGame(lobbyId){
+export async function startLobbyGame(lobbyId) {
 	const lobby = await lobbyRepo.findById(lobbyId);
 
-	if(!lobby) {
+	if (!lobby) {
 		return { error: "Lobby not found", status: 404 };
 	}
 
 	// TODO: needs to be divided later
-	if(lobby.status !== "waiting") {
+	if (lobby.status !== "waiting") {
 		return { error: "Game already started or finished", status: 409 };
 	}
 

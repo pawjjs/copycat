@@ -1,25 +1,25 @@
 import express from "express";
+import http from "http";
 import swaggerJsdoc from "swagger-jsdoc";
 import swaggerUi from "swagger-ui-express";
+import { WebSocketServer } from "ws";
 import authRoutes from "./routes/auth.routes.js";
 import lobbyRoutes from "./routes/lobby.routes.js";
 import userRoutes from "./routes/user.routes.js";
-import {WebSocketServer} from "ws";
-import http from "http";
 
 const app = express();
 const PORT = 3000;
 
 const server = http.createServer(app);
 const webSocketServer = new WebSocketServer({
-	server: server
+	server: server,
 });
 
 const clients = {};
 
-webSocketServer.on('connection', (client) =>{
-	client.send('Hello Client');
-	client.on('message', (message) =>{
+webSocketServer.on("connection", (client) => {
+	client.send("Hello Client");
+	client.on("message", (message) => {
 		const data = JSON.parse(message);
 
 		if (data.type === "AUTH") {
@@ -30,7 +30,7 @@ webSocketServer.on('connection', (client) =>{
 			const recipient = clients[data.to];
 
 			if (recipient && recipient.readyState === 1) {
-				recipient.send(data.content)
+				recipient.send(data.content);
 			}
 		}
 	});
