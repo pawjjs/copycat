@@ -39,7 +39,6 @@ export async function findByLogin(login) {
 	});
 }
 
-
 export async function leaveLobbyById(userId) {
 	const [affectedRows] = await User.update(
 		{ lobby_id: null },

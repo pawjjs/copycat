@@ -1,3 +1,3 @@
 export function initGame() {
-    // TODO: Everything here xD
+	// TODO: Everything here xD
 }
