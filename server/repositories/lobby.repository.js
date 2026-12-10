@@ -1,28 +1,24 @@
 import dbModule from "../models/index.js";
 
-const { lobby: Lobby, player: Player } = dbModule;
+const { lobby: Lobby, user: User } = dbModule;
+
+const lobbyInclude = [
+	{
+		model: User,
+		as: "users",
+		attributes: ["id", "nickname"],
+	},
+];
 
 export async function findAll() {
 	return await Lobby.findAll({
-		include: [
-			{
-				model: Player,
-				as: "players",
-				attributes: ["id", "name"],
-			},
-		],
+		include: lobbyInclude,
 	});
 }
 
 export async function findById(id) {
 	return await Lobby.findByPk(id, {
-		include: [
-			{
-				model: Player,
-				as: "players",
-				attributes: ["id", "name"],
-			},
-		],
+		include: lobbyInclude,
 	});
 }
 
@@ -33,12 +29,32 @@ export async function create() {
 	return await findById(newLobby.id);
 }
 
-export async function assignPlayerToLobby(lobbyId, playerId) {
-	const player = await Player.findByPk(playerId);
+export async function assignUserToLobby(lobbyId, userId) {
+	const user = await User.findByPk(userId);
+	if (!user) return null;
 
-	player.lobby_id = lobbyId;
-	await player.save();
+	user.lobby_id = lobbyId;
+	await user.save();
 	return await findById(lobbyId);
+}
+
+export async function removeUserFromLobby(lobbyId, userId) {
+	const [affectedRows] = await User.update(
+		{ lobby_id: null },
+		{
+			where: {
+				id: userId,
+				lobby_id: lobbyId,
+			},
+		},
+	);
+
+	if (affectedRows === 0) {
+		return { removed: false, lobby: null };
+	}
+
+	const lobby = await findById(lobbyId);
+	return { removed: true, lobby };
 }
 
 export async function removeLobbyById(lobbyId) {

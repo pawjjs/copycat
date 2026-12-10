@@ -1,5 +1,5 @@
 import * as lobbyRepo from "../repositories/lobby.repository.js";
-import * as playerRepo from "../repositories/player.repository.js";
+import * as userRepo from "../repositories/user.repository.js";
 
 export async function getAllLobbies() {
 	return await lobbyRepo.findAll();
@@ -13,32 +13,59 @@ export async function createLobby() {
 	return await lobbyRepo.create();
 }
 
-export async function joinLobby(lobbyId, playerId) {
+export async function joinLobby(lobbyId, userId) {
 	const lobby = await lobbyRepo.findById(lobbyId);
-	const player = await playerRepo.findById(playerId);
+	const user = await userRepo.findById(userId);
 
-	if (!lobby || !player) {
-		return null;
+	if (!lobby) {
+		return { error: "Lobby not found", status: 404 };
+	}
+	if (!user) {
+		return { error: "User not found", status: 404 };
+	}
+	if (user.lobby_id === lobbyId) {
+		return { error: "User is already in this lobby", status: 409 };
 	}
 
-	const updatedLobby = await lobbyRepo.assignPlayerToLobby(lobbyId, playerId);
+	const updatedLobby = await lobbyRepo.assignUserToLobby(lobbyId, userId);
 	return {
-		joinedPlayer: player,
+		joinedUser: { id: user.id, nickname: user.nickname },
 		lobby: updatedLobby,
 	};
 }
 
-export async function leaveLobby(lobbyId, playerId) {
+// TODO: Later kicking should be only available for admins and lobby owners
+export async function kickUserFromLobby(lobbyId, userId) {
 	const lobby = await lobbyRepo.findById(lobbyId);
-	const player = await playerRepo.findById(playerId);
 
-	if (!lobby || !player) {
-		return null;
+	if (!lobby) {
+		return { error: "Lobby not found", status: 404 };
 	}
 
-	const updatedLobby = await lobbyRepo.assignPlayerToLobby(null, playerId);
+	const user = await userRepo.findById(userId);
+
+	if (!user) {
+		return { error: "User not found", status: 404 };
+	}
+	if (user.lobby_id !== lobbyId) {
+		return { error: "User is not in this lobby", status: 409 };
+	}
+
+	const { removed, lobby: updatedLobby } = await lobbyRepo.removeUserFromLobby(
+		lobbyId,
+		userId,
+	);
+
+	if (!removed) {
+		return { error: "User is no longer in this lobby", status: 409 };
+	}
+
+	if (!updatedLobby) {
+		return { error: "Lobby was deleted during the operation", status: 404 };
+	}
+
 	return {
-		removedPlayer: player,
+		kickedUser: { id: user.id, nickname: user.nickname },
 		lobby: updatedLobby,
 	};
 }

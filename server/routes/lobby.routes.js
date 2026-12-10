@@ -71,6 +71,7 @@ router.post("/create", lobbyController.createLobby);
  *         required: true
  *         schema:
  *           type: integer
+ *           example: 1
  *     requestBody:
  *       description: Choose player to join
  *       required: true
@@ -79,11 +80,12 @@ router.post("/create", lobbyController.createLobby);
  *           schema:
  *             type: object
  *             required:
- *               - playerId
+ *               - userId
  *             properties:
- *               playerId:
- *                 type: integer
- *                 example: 0
+ *               userId:
+ *                 type: string
+ *                 format: uuid
+ *                 example: 550e8400-e29b-41d4-a716-446655440000
  *     responses:
  *       200:
  *         description: Success
@@ -96,30 +98,32 @@ router.post("/:id/join", lobbyController.joinLobby);
 
 /**
  * @openapi
- * /lobbies/{id}/leave:
+ * /lobbies/{id}/kick:
  *   delete:
  *     tags:
  *       - Lobby
- *     summary: Leave lobby by id
+ *     summary: Kick user from lobby by id
  *     parameters:
  *       - name: id
  *         in: path
  *         required: true
  *         schema:
  *           type: integer
+ *           example: 1
  *     requestBody:
- *       description: Choose player to leave
+ *       description: Choose user to kick
  *       required: true
  *       content:
  *         application/json:
  *           schema:
  *             type: object
  *             required:
- *               - playerId
+ *               - userId
  *             properties:
- *               playerId:
- *                 type: integer
- *                 example: 0
+ *               userId:
+ *                 type: string
+ *                 format: uuid
+ *                 example: 550e8400-e29b-41d4-a716-446655440000
  *     responses:
  *       200:
  *         description: Success
@@ -128,7 +132,7 @@ router.post("/:id/join", lobbyController.joinLobby);
  *       404:
  *         description: Not found
  */
-router.delete("/:id/leave", lobbyController.leaveLobby);
+router.delete("/:id/kick", lobbyController.kickFromLobby);
 
 /**
  * @openapi
