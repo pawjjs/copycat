@@ -74,3 +74,17 @@ export async function deleteLobby(req, res) {
 		lobby: deletedLobby,
 	});
 }
+
+export async function startGame(req, res) {
+	const lobbyId = parseInt(req.params.id, 10);
+
+	const result = await lobbyService.startLobbyGame(lobbyId);
+	if (result.error) {
+		return res.status(result.status).json({ error: result.error });
+	}
+
+	res.json({
+		message: `Game started in lobby ${lobbyId}`,
+	});
+
+}

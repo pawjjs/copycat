@@ -157,4 +157,31 @@ router.delete("/:id/kick", lobbyController.kickFromLobby);
  */
 router.delete("/:id", lobbyController.deleteLobby);
 
+/**
+ * @openapi
+ * /lobbies/{id}/start:
+ *   post:
+ *     tags:
+ *       - Lobby
+ *     summary: Start game in a lobby
+ *     description: Starts game in a lobby, needs 2 players
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: integer
+ *           example: 1
+ *     responses:
+ *       200:
+ *         description: Game successfully started.
+ *       400:
+ *         description: Invalid lobby ID or fewer than 2 players in the lobby.
+ *       404:
+ *         description: Lobby not found.
+ *       409:
+ *         description: Game has already started or finished.
+ */
+router.post("/:id/start", lobbyController.startGame);
+
 export default router;
