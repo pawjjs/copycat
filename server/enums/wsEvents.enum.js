@@ -1,6 +1,7 @@
 import { Enum } from "./enum.js";
 
 const WsEvent = Enum([
+    // System
     "connected",
     "error",
 
