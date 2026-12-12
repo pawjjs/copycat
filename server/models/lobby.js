@@ -1,5 +1,5 @@
 import { Model } from "sequelize";
-import {LobbyState} from "../enums/lobbystate.enum.js";
+import { LobbyState } from "../enums/lobbystate.enum.js";
 
 export default (sequelize, DataTypes) => {
 	class lobby extends Model {

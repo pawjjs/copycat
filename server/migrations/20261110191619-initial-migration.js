@@ -1,4 +1,4 @@
-import {LobbyState} from "../enums/lobbystate.enum.js";
+import { LobbyState } from "../enums/lobbystate.enum.js";
 
 export default {
 	async up(queryInterface, Sequelize) {

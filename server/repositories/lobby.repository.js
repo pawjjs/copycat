@@ -1,5 +1,5 @@
+import { LobbyState } from "../enums/lobbystate.enum.js";
 import dbModule from "../models/index.js";
-import {LobbyState} from "../enums/lobbystate.enum.js";
 
 const { lobby: Lobby, user: User } = dbModule;
 

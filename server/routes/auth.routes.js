@@ -1,12 +1,12 @@
 import { Router } from "express";
 import * as authController from "../controllers/auth.controller.js";
+import { verifyAccessToken } from "../middlewares/auth.middleware.js";
 import {
 	validateTokenRefreshData,
 	validateTokenValidationData,
 	validateUserCreationData,
 	validateUserCredentials,
 } from "../validators/auth.validator.js";
-import {verifyAccessToken} from "../middlewares/auth.middleware.js";
 
 const router = Router();
 
@@ -123,7 +123,6 @@ router.post("/login", validateUserCredentials, authController.login);
  *       409:
  *         description: Login or nickname is already taken.
  */ router.post("/register", validateUserCreationData, authController.register);
-
 
 /**
  * @openapi
