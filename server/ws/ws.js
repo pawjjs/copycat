@@ -58,7 +58,15 @@ export function initWebSocket(httpServer) {
 
     webSocketServer.on("connection", (ws, req) => {
         const userId = req.user.id;
+
+        if (clients.get(userId)?.readyState === WebSocket.OPEN) {
+            ws.close(4001, "Session already active");
+            return;
+        }
+
+        clients.set(userId, ws);
         ws.send(JSON.stringify({ type: "CONNECTED", payload: { userId } }));
+
         ws.on("message", (rawMessage) => {
             let data;
             try {
@@ -69,15 +77,27 @@ export function initWebSocket(httpServer) {
             }
 
 
-            if (data.type === "AUTH") {
-                clients[data.id] = client;
-            }
+            switch (data.type) {
+                case "MSG": {
+                    const client = clients.get(data.to);
+                    if (client && client.readyState === WebSocket.OPEN) {
+                        client.send(
+                            JSON.stringify({
+                                type: "MSG",
+                                payload: { from: userId, content: data.content },
+                            }),
+                        );
+                    }
+                    break;
+                }
 
-            if (data.type === "MSG") {
-                const recipient = clients[data.to];
-
-                if (recipient && recipient.readyState === 1) {
-                    recipient.send(data.content);
+                default: {
+                    ws.send(
+                        JSON.stringify({
+                            type: "ERROR",
+                            payload: { message: `Unknown event type: ${data.type}` },
+                        }),
+                    );
                 }
             }
         });
