@@ -65,4 +65,15 @@ const validateTokens = async (req, res) => {
 	}
 };
 
-export { login, register, validateTokens };
+const issueWsToken = (req, res) => {
+	try {
+		const tokenData = authService.generateWsToken(req.user.id);
+		res.status(200).json(tokenData);
+	} catch (e) {
+		res
+			.status(e.status || 500)
+			.json({ error: !e.status ? "Internal server error." : e.message });
+	}
+};
+
+export { issueWsToken, login, register, validateTokens };
