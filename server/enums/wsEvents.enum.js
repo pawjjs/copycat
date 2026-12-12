@@ -6,13 +6,18 @@ const WsEvent = Enum([
 	"error",
 
 	// Lobby
-	"join_lobby",
+	"joinLobby",
 
 	// Chat
-	"chat_message",
+	"chatMessage",
 
 	// Game
-	"start_game",
+	"startGame",
+	"guess",
+	"wordGuessed",
+	"startRound",
+	"secretWord",
+	"wrongGuess",
 
 	// Canvas
 ]);

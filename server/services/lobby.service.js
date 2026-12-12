@@ -1,7 +1,8 @@
 import { LobbyState } from "../enums/lobbystate.enum.js";
-import { initGame } from "../game/game.manager.js";
+import { createGame } from "../game/game.manager.js";
 import * as lobbyRepo from "../repositories/lobby.repository.js";
 import * as userRepo from "../repositories/user.repository.js";
+import {attachGameToWs} from "../ws/ws.js";
 
 export async function getAllLobbies() {
 	return await lobbyRepo.findAll();
@@ -95,7 +96,9 @@ export async function startLobbyGame(lobbyId) {
 
 	await lobbyRepo.updateStatus(lobbyId, LobbyState.PLAYING);
 
-	initGame();
+	const game = createGame(lobbyId, users);
+	attachGameToWs(game);
+	game.start();
 
 	return {
 		lobbyId,

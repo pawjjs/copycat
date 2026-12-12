@@ -2,6 +2,9 @@ import jwt from "jsonwebtoken";
 import { WebSocket, WebSocketServer } from "ws";
 import { getEnv } from "../config/config.js";
 import { WsEvent } from "../enums/wsEvents.enum.js";
+import {getGame} from "../game/game.manager.js";
+
+const clients = new Map();
 
 const rejectUpgrade = (socket, statusCode, message) => {
 	socket.write(
@@ -10,9 +13,45 @@ const rejectUpgrade = (socket, statusCode, message) => {
 	socket.destroy();
 };
 
+const sendToUser = (userId, type, payload) => {
+	const client = clients.get(userId);
+	if (client && client.readyState === WebSocket.OPEN) {
+		client.send(JSON.stringify({ type, payload }));
+	}
+};
+
+const sendToLobby = (players, type, payload) => {
+	const frame = JSON.stringify({ type, payload });
+	for (const player of players) {
+		const client = clients.get(player.id);
+		if (client && client.readyState === WebSocket.OPEN) {
+			client.send(frame);
+		}
+	}
+};
+
+export function attachGameToWs(game) {
+	game.on(WsEvent.STARTROUND, (payload) => {
+		sendToLobby(game.players, WsEvent.STARTROUND, payload);
+	});
+
+	game.on(WsEvent.SECRETWORD, ({ userId, word }) => {
+		sendToUser(userId, WsEvent.SECRETWORD, { word });
+	});
+	game.on(WsEvent.WRONGGUESS, ({ userId, guess }) => {
+		sendToUser(userId, WsEvent.WRONGGUESS, {
+			guess,
+			message: "Incorrect guess",
+		});
+	});
+
+	game.on(WsEvent.WORDGUESSED, (payload) => {
+		sendToLobby(game.players, WsEvent.WORDGUESSED, payload);
+	});
+}
+
 export function initWebSocket(httpServer) {
 	const { jwt_secret } = getEnv("JWT");
-	const clients = new Map();
 	const blackListedTickets = new Map();
 
 	const webSocketServer = new WebSocketServer({
@@ -87,16 +126,40 @@ export function initWebSocket(httpServer) {
 			}
 
 			switch (data.type) {
-				case WsEvent.CHAT_MESSAGE: {
+				case WsEvent.CHATMESSAGE: {
 					const client = clients.get(data.to);
 					if (client && client.readyState === WebSocket.OPEN) {
 						client.send(
 							JSON.stringify({
-								type: WsEvent.CHAT_MESSAGE,
+								type: WsEvent.CHATMESSAGE,
 								payload: { from: userId, content: data.content },
 							}),
 						);
 					}
+					break;
+				}
+
+				case WsEvent.GUESS: {
+					const game = getGame(data.lobbyId);
+					if (!game) {
+						ws.send(
+							JSON.stringify({
+								type: WsEvent.ERROR,
+								payload: { message: "Game not found" },
+							}),
+						);
+						break;
+					}
+
+					if (userId === game.drawerId) {
+						ws.send(JSON.stringify({
+							type: WsEvent.ERROR,
+							payload: { message: "You are drawing right now, you cannot guess." },
+						}));
+						break;
+					}
+
+					game.emit(WsEvent.GUESS, {userId, content: data.content});
 					break;
 				}
 
