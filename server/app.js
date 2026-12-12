@@ -2,10 +2,10 @@ import express from "express";
 import http from "http";
 import swaggerJsdoc from "swagger-jsdoc";
 import swaggerUi from "swagger-ui-express";
-import { initWebSocket } from "./ws/ws.js";
 import authRoutes from "./routes/auth.routes.js";
 import lobbyRoutes from "./routes/lobby.routes.js";
 import userRoutes from "./routes/user.routes.js";
+import { initWebSocket } from "./ws/ws.js";
 
 const app = express();
 const PORT = 3000;

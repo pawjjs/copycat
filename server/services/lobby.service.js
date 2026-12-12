@@ -1,7 +1,7 @@
+import { LobbyState } from "../enums/lobbystate.enum.js";
 import { initGame } from "../game/game.manager.js";
 import * as lobbyRepo from "../repositories/lobby.repository.js";
 import * as userRepo from "../repositories/user.repository.js";
-import {LobbyState} from "../enums/lobbystate.enum.js";
 
 export async function getAllLobbies() {
 	return await lobbyRepo.findAll();
