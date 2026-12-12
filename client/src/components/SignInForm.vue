@@ -2,9 +2,21 @@
 import {ref} from 'vue'
 const username = ref('')
 const password = ref('')
+const errorMessage = ref('')
 const emit = defineEmits(['cancel'])
-function handleSignIn() {
-  console.log('przekazywanie danych yay')
+async function handleSignIn() {
+  const response = await fetch("/auth/login", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({login: username.value, secret: password.value})
+  })
+  const data = await response.json()
+  if (!response.ok) {
+    errorMessage.value = data.error
+    return
+  }
 }
 </script>
 
@@ -19,6 +31,7 @@ function handleSignIn() {
       Password:
       <input v-model="password" type="password" required />
     </label>
+    <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
     <div class="btn-container">
       <button type="button" @click="emit('cancel')">Cancel</button>
       <button type="submit">Sign In</button>
@@ -50,5 +63,9 @@ label {
 button {
   padding: 6px;
   border-radius: 6px;
+}
+.error {
+  color: #990000;
+  font-size: 14px;
 }
 </style>
