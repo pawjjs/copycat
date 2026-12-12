@@ -5,6 +5,7 @@ import {
 	validateUserCreationData,
 	validateUserCredentials,
 } from "../validators/auth.validator.js";
+import {verifyAccessToken} from "../middlewares/auth.middleware.js";
 
 const router = Router();
 
@@ -127,37 +128,18 @@ router.post("/login", validateUserCredentials, authController.login);
  * @openapi
  * /auth/ws-token:
  *   post:
- *     summary: Generate a one-time WebSocket authentication ticket
- *     description: Issues a short-lived (30s) single-use JWT ticket to be passed in the Sec-WebSocket-Protocol header during WebSocket upgrade handshake.
  *     tags:
  *       - Auth
  *     security:
  *       - bearerAuth: []
  *     responses:
  *       200:
- *         description: One-time WebSocket ticket generated successfully.
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               required:
- *                 - ws_token
- *               properties:
- *                 ws_token:
- *                   type: string
- *                   example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+ *         description: Success (returned ws token).
  *       401:
  *         description: Missing, invalid, or expired access token.
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 error:
- *                   type: string
- *                   example: Invalid or expired access token.
  *       500:
  *         description: Internal server error.
- */ router.post("/ws-token", authController.issueWsToken);
+ */
+router.post("/ws-token", verifyAccessToken, authController.issueWsToken);
 
 export default router;
