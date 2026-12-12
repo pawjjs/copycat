@@ -1,5 +1,6 @@
 import jwt from "jsonwebtoken";
 import {WebSocket, WebSocketServer} from "ws";
+import { WsEvent } from "../enums/wsEvents.enum.js";
 import { getEnv } from "../config/config.js";
 
 
@@ -65,25 +66,25 @@ export function initWebSocket(httpServer) {
         }
 
         clients.set(userId, ws);
-        ws.send(JSON.stringify({ type: "CONNECTED", payload: { userId } }));
+        ws.send(JSON.stringify({ type: WsEvent.CONNECTED, payload: { userId } }));
 
         ws.on("message", (rawMessage) => {
             let data;
             try {
                 data = JSON.parse(rawMessage.toString());
             } catch {
-                ws.send(JSON.stringify({ type: "ERROR", payload: { message: "Invalid JSON" } }));
+                ws.send(JSON.stringify({ type: WsEvent.ERROR, payload: { message: "Invalid JSON" } }));
                 return;
             }
 
 
             switch (data.type) {
-                case "MSG": {
+                case WsEvent.CHAT_MESSAGE: {
                     const client = clients.get(data.to);
                     if (client && client.readyState === WebSocket.OPEN) {
                         client.send(
                             JSON.stringify({
-                                type: "MSG",
+                                type: WsEvent.CHAT_MESSAGE,
                                 payload: { from: userId, content: data.content },
                             }),
                         );
@@ -94,7 +95,7 @@ export function initWebSocket(httpServer) {
                 default: {
                     ws.send(
                         JSON.stringify({
-                            type: "ERROR",
+                            type: WsEvent.ERROR,
                             payload: { message: `Unknown event type: ${data.type}` },
                         }),
                     );
