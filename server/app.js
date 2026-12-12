@@ -24,6 +24,15 @@ const swaggerSpec = swaggerJsdoc({
 			description: "API",
 		},
 		servers: [{ url: "http://localhost:3000" }],
+		components: {
+			securitySchemes: {
+				bearerAuth: {
+					type: "http",
+					scheme: "bearer",
+					bearerFormat: "JWT",
+				},
+			},
+		},
 	},
 	apis: ["./routes/*.js"],
 });
