@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-import {WebSocketServer} from "ws";
+import {WebSocket, WebSocketServer} from "ws";
 import { getEnv } from "../config/config.js";
 
 
