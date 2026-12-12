@@ -1,8 +1,9 @@
 import express from "express";
 import swaggerJsdoc from "swagger-jsdoc";
 import swaggerUi from "swagger-ui-express";
+import authRoutes from "./routes/auth.routes.js";
 import lobbyRoutes from "./routes/lobby.routes.js";
-import { sequelize } from "./db/connection.js";
+import userRoutes from "./routes/user.routes.js";
 
 const app = express();
 const PORT = 3000;
@@ -22,13 +23,11 @@ const swaggerSpec = swaggerJsdoc({
 	apis: ["./routes/*.js"],
 });
 
-app.use(
-    "/api-docs",
-    swaggerUi.serve,
-    swaggerUi.setup(swaggerSpec)
-);
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 app.use("/lobbies", lobbyRoutes);
+app.use("/auth", authRoutes);
+app.use("/users", userRoutes);
 
 app.listen(PORT);
 

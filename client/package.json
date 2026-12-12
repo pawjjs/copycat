@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "argon2": "^0.45.2",
     "vue": "^3.5.42"
   },
   "devDependencies": {
