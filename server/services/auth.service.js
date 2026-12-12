@@ -87,28 +87,28 @@ const validateTokenSignature = (token) => {
 	}
 };
 
-const decodeToken = (token) => {
-	try {
-		const { jwt_secret } = getEnv("JWT");
-		return jwt.verify(token, jwt_secret);
-	} catch (_e) {
-		throw Object.assign(new Error("Invalid token."), {
-			status: 401,
-		});
-	}
+const generateWsToken = (userId, expirationTime = 30) => {
+	const { jwt_secret } = getEnv("JWT");
+	const ws_token = jwt.sign({
+		    id: userId,
+		    type: "ws",
+		    jti: crypto.randomUUID(),
+		},
+		jwt_secret,
+		{expiresIn: expirationTime}, //time in seconds
+	);
+	return {ws_token};
 };
 
-const generateWsToken = (userId, expireTime = 30) => {
-    const { jwt_secret } = getEnv("JWT");
-    const ws_token = jwt.sign({
-            id: userId,
-            type: "ws",
-            jti: crypto.randomUUID(),
-        },
-        jwt_secret,
-        {expiresIn: expireTime}, //time in seconds
-    );
-    return {ws_token};
+const decodeToken = (token) => {
+    try {
+        const { jwt_secret } = getEnv("JWT");
+        return jwt.verify(token, jwt_secret);
+    } catch (_e) {
+        throw Object.assign(new Error("Invalid token."), {
+            status: 401,
+        });
+    }
 };
 
 export {
