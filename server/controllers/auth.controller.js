@@ -1,4 +1,3 @@
-import jwt from "jsonwebtoken";
 import { UserRole } from "../enums/user.role.enum.js";
 import * as authService from "../services/auth.service.js";
 
@@ -67,8 +66,6 @@ const validateTokens = async (req, res) => {
 };
 
 const authMiddleware = (req, res, next) => {
-	console.log("auth middleware: ", req.headers.authorization);
-
 	const header = req.headers.authorization;
 
 	if (!header) {
@@ -76,13 +73,15 @@ const authMiddleware = (req, res, next) => {
 	}
 
 	const token = header.split(" ")[1];
+	if (!token) {
+		return res.status(401).json({ message: "Invalid token." });
+	}
 
 	try {
-		const decode = jwt.decode(token);
-		console.log("remaining time: ", decode.exp - Math.floor(Date.now() / 1000));
 		authService.validateTokenSignature(token);
+		req.user = authService.validateTokenExpiration(token);
 		next();
-	} catch (err) {
+	} catch {
 		res.status(401).json({ message: "Invalid token provided." });
 	}
 };

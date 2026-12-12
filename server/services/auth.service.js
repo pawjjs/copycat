@@ -87,4 +87,23 @@ const validateTokenSignature = (token) => {
 	}
 };
 
-export { generateTokenPair, login, register, validateTokenSignature };
+const validateTokenExpiration = (token) => {
+	const decoded = jwt.decode(token);
+	const now = Math.floor(Date.now() / 1000);
+
+	if (!decoded || !decoded.exp || decoded.exp <= now) {
+		throw Object.assign(new Error("Token expired."), {
+			status: 401,
+		});
+	}
+
+	return decoded;
+};
+
+export {
+	generateTokenPair,
+	login,
+	register,
+	validateTokenExpiration,
+	validateTokenSignature,
+};
