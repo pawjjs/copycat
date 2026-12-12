@@ -1,3 +1,4 @@
+import jwt from "jsonwebtoken";
 import { UserRole } from "../enums/user.role.enum.js";
 import * as authService from "../services/auth.service.js";
 
@@ -65,4 +66,25 @@ const validateTokens = async (req, res) => {
 	}
 };
 
-export { login, register, validateTokens };
+const authMiddleware = (req, res, next) => {
+	console.log("auth middleware: ", req.headers.authorization);
+
+	const header = req.headers.authorization;
+
+	if (!header) {
+		return res.status(401).json({ message: "No tokens provided." });
+	}
+
+	const token = header.split(" ")[1];
+
+	try {
+		const decode = jwt.decode(token);
+		console.log("remaining time: ", decode.exp - Math.floor(Date.now() / 1000));
+		authService.validateTokenSignature(token);
+		next();
+	} catch (err) {
+		res.status(401).json({ message: "Invalid token provided." });
+	}
+};
+
+export { authMiddleware, login, register, validateTokens };

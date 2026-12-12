@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { authMiddleware } from "../controllers/auth.controller.js";
 import * as lobbyController from "../controllers/lobby.controller.js";
 
 const router = Router();
@@ -16,7 +17,7 @@ const router = Router();
  *       400:
  *         description: Bad request
  */
-router.get("/", lobbyController.getLobbies);
+router.get("/", authMiddleware, lobbyController.getLobbies);
 
 /**
  * @openapi
