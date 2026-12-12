@@ -1,4 +1,5 @@
 import { Model } from "sequelize";
+import {LobbyState} from "../enums/lobbystate.enum.js";
 
 export default (sequelize, DataTypes) => {
 	class lobby extends Model {
@@ -22,7 +23,11 @@ export default (sequelize, DataTypes) => {
 				primaryKey: true,
 				autoIncrement: true,
 			},
-			status: DataTypes.STRING,
+			status: {
+				type: DataTypes.STRING,
+				allowNull: false,
+				defaultValue: LobbyState.WAITING,
+			},
 		},
 		{
 			sequelize,

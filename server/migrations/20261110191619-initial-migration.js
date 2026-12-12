@@ -1,3 +1,5 @@
+import {LobbyState} from "../enums/lobbystate.enum.js";
+
 export default {
 	async up(queryInterface, Sequelize) {
 		/**
@@ -16,7 +18,7 @@ export default {
 			status: {
 				type: Sequelize.STRING,
 				allowNull: false,
-				defaultValue: "waiting",
+				defaultValue: LobbyState.WAITING,
 			},
 			createdAt: {
 				allowNull: false,
