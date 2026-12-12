@@ -1,4 +1,5 @@
 import dbModule from "../models/index.js";
+import {LobbyState} from "../enums/lobbystate.enum.js";
 
 const { lobby: Lobby, user: User } = dbModule;
 
@@ -24,7 +25,7 @@ export async function findById(id) {
 
 export async function create() {
 	const newLobby = await Lobby.create({
-		status: "waiting",
+		status: LobbyState.WAITING,
 	});
 	return await findById(newLobby.id);
 }

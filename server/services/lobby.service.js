@@ -1,6 +1,7 @@
 import { initGame } from "../game/game.manager.js";
 import * as lobbyRepo from "../repositories/lobby.repository.js";
 import * as userRepo from "../repositories/user.repository.js";
+import {LobbyState} from "../enums/lobbystate.enum.js";
 
 export async function getAllLobbies() {
 	return await lobbyRepo.findAll();
@@ -83,7 +84,7 @@ export async function startLobbyGame(lobbyId) {
 	}
 
 	// TODO: needs to be divided later
-	if (lobby.status !== "waiting") {
+	if (lobby.status !== LobbyState.WAITING) {
 		return { error: "Game already started or finished", status: 409 };
 	}
 
@@ -92,12 +93,12 @@ export async function startLobbyGame(lobbyId) {
 		return { error: "At least 2 players are required to start", status: 400 };
 	}
 
-	await lobbyRepo.updateStatus(lobbyId, "playing");
+	await lobbyRepo.updateStatus(lobbyId, LobbyState.PLAYING);
 
 	initGame();
 
 	return {
 		lobbyId,
-		status: "playing",
+		status: LobbyState.PLAYING,
 	};
 }
