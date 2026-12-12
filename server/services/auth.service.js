@@ -79,7 +79,7 @@ const generateTokenPair = (data) => {
 const validateTokenSignature = (token) => {
 	try {
 		const { jwt_secret } = getEnv("JWT");
-		return !!jwt.verify(token, jwt_secret);
+		return jwt.verify(token, jwt_secret); // i don't understand what was the reason for double nagation here
 	} catch (_e) {
 		throw Object.assign(new Error("Invalid token."), {
 			status: 401,
@@ -87,7 +87,7 @@ const validateTokenSignature = (token) => {
 	}
 };
 
-const generateWsToken = (userId, expireTime = 30) => {
+const generateWsToken = (userId, expirationTime = 30) => {
 	const { jwt_secret } = getEnv("JWT");
 	const ws_token = jwt.sign({
 		    id: userId,
@@ -95,7 +95,7 @@ const generateWsToken = (userId, expireTime = 30) => {
 		    jti: crypto.randomUUID(),
 		},
 		jwt_secret,
-		{expiresIn: expireTime}, //time in seconds
+		{expiresIn: expirationTime}, //time in seconds
 	);
 	return {ws_token};
 };
