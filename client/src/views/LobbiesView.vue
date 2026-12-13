@@ -1,8 +1,9 @@
 <script setup>
 import { ref, onMounted } from 'vue'
+import { apiFetch } from '@/utils/api'
 const lobbies = ref([])
 async function loadLobbies() {
-  const response = await fetch('/api/lobbies')
+  const response = await apiFetch('/api/lobbies')
   if (!response.ok) {
     throw new Error(`HTTP error: ${response.status}`)
   }

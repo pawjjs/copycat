@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue'
+import { apiFetch } from '@/utils/api'
 import { useRouter } from 'vue-router'
 const router = useRouter()
 const login = ref('')
@@ -7,7 +8,7 @@ const password = ref('')
 const errorMessage = ref('')
 async function handleSignIn() {
   errorMessage.value = ''
-  const response = await fetch("/auth/login", {
+  const response = await apiFetch("/auth/login", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -19,6 +20,8 @@ async function handleSignIn() {
     errorMessage.value = data.error
     return
   }
+  localStorage.setItem('access_token', data.access_token)
+  localStorage.setItem('refresh_token', data.refresh_token)
   router.push('/lobbies')
 }
 </script>

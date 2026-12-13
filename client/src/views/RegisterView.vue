@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue'
+import { apiFetch } from '@/utils/api'
 import { useRouter } from 'vue-router'
 const router = useRouter()
 const login = ref('')
@@ -9,7 +10,7 @@ const errorMessage = ref('')
 
 async function handleSignUp() {
   errorMessage.value = ''
-  const response = await fetch("/auth/register", {
+  const response = await apiFetch("/auth/register", {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
