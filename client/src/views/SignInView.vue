@@ -1,22 +1,22 @@
 <script setup>
-import {ref} from 'vue'
-const username = ref('')
+import { ref } from 'vue'
+const login = ref('')
 const password = ref('')
 const errorMessage = ref('')
 async function handleSignIn() {
+  errorMessage.value = ''
   const response = await fetch("/auth/login", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({login: username.value, secret: password.value})
+    body: JSON.stringify({login: login.value, secret: password.value})
   })
   const data = await response.json()
   if (!response.ok) {
     errorMessage.value = data.error
     return
   }
-  errorMessage.value = ''
 }
 </script>
 
@@ -24,14 +24,15 @@ async function handleSignIn() {
   <form class="signin-form" @submit.prevent="handleSignIn">
     <h1>Sign in</h1>
     <label>
-      Username:
-      <input v-model="username" required />
+      Login:
+      <input v-model="login" required />
     </label>
     <label>
       Password:
       <input v-model="password" type="password" required />
     </label>
     <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
+    <RouterLink to="/register">If you don't have an account, click here to sign up :)</RouterLink>
     <div class="btn-container">
       <RouterLink to="/" class="btn">Cancel</RouterLink>
       <button type="submit" class="btn">Sign In</button>
