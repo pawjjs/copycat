@@ -1,5 +1,7 @@
 <script setup>
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+const router = useRouter()
 const login = ref('')
 const password = ref('')
 const errorMessage = ref('')
@@ -17,6 +19,7 @@ async function handleSignIn() {
     errorMessage.value = data.error
     return
   }
+  router.push('/lobbies')
 }
 </script>
 

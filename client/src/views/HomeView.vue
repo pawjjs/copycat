@@ -7,7 +7,7 @@
     <p>Sign in or sth</p>
     <div class="btn-container">
       <RouterLink to="/login" class="btn">Sign in</RouterLink>
-      <button type="button" class ="btn">Guest</button>
+      <RouterLink to="/lobbies" class ="btn">Guest</RouterLink>
     </div>
   </div>
 </template>
