@@ -3,7 +3,6 @@ import {ref} from 'vue'
 const username = ref('')
 const password = ref('')
 const errorMessage = ref('')
-const emit = defineEmits(['cancel'])
 async function handleSignIn() {
   const response = await fetch("/auth/login", {
     method: "POST",
@@ -17,6 +16,7 @@ async function handleSignIn() {
     errorMessage.value = data.error
     return
   }
+  errorMessage.value = ''
 }
 </script>
 
@@ -33,8 +33,8 @@ async function handleSignIn() {
     </label>
     <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
     <div class="btn-container">
-      <button type="button" @click="emit('cancel')">Cancel</button>
-      <button type="submit">Sign In</button>
+      <RouterLink to="/" class="btn">Cancel</RouterLink>
+      <button type="submit" class="btn">Sign In</button>
     </div>
   </form>
 </template>
@@ -60,9 +60,15 @@ label {
   gap: 20px;
   justify-content: flex-end;
 }
-button {
-  padding: 6px;
+.btn {
+  background: #79b6c9;
+  padding: 6px 12px;
   border-radius: 6px;
+  border: 2px solid #add8e6;
+  text-decoration: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
 .error {
   color: #990000;
