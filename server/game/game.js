@@ -17,7 +17,7 @@ export class Game extends EventEmitter {
 		this.drawerId = -1;
 		this.players = players;
 
-		this.drawerQueue = new Set(
+		this.drawerQueue = new Set( //TODO: Maybe someone doesn't want to be guessing, in options we can make it an option
 			players
 				.map((p) => ({ id: p.id, nickname: p.nickname }))
 				.sort(() => Math.random() - 0.5),
