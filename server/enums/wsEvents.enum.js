@@ -21,7 +21,7 @@ const WsEvent = Enum([
 	"secretWord",
 	"wrongGuess",
 	"timeout",
-	"everyoneGuested"
+	"everyoneGuested",
 
 	// Canvas
 ]);

@@ -30,8 +30,6 @@ export const sendToLobby = (players, type, payload) => {
 	}
 };
 
-
-
 export function initWebSocket(httpServer) {
 	const { jwt_secret } = getEnv("JWT");
 	const blackListedTokens = new Map();

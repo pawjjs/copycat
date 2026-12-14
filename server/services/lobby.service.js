@@ -109,7 +109,6 @@ export async function startLobbyGame(lobbyId) {
 	};
 }
 
-
 export async function updateLobbyStatus(lobbyId, status) {
 	if (!VALID_LOBBY_STATES.has(status)) {
 		return { error: `Invalid lobby status: ${status}`, status: 400 };
