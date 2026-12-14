@@ -30,6 +30,7 @@ export class Game extends EventEmitter {
         this.usedWords = new Set();
         this.word = WORDS[Math.floor(Math.random() * WORDS.length)];
 
+        this.timer = null;
         this.phaseEndsAt = null;
         this.#registerListeners();
     }
@@ -50,6 +51,13 @@ export class Game extends EventEmitter {
         return frontValue;
     }
 
+    #clearTimer() {
+        if (this.timer) {
+            clearTimeout(this.timer);
+            this.timer = null;
+        }
+    }
+
     #pickWord(){
         //TODO: not use usedWords
         const chosen = WORDS[Math.floor(Math.random() * WORDS.length)];
@@ -62,6 +70,7 @@ export class Game extends EventEmitter {
     }
 
     startNextTurn() {
+        this.#clearTimer();
         this.currentRound++;
 
         if (this.currentRound > this.totalRounds) {
@@ -98,7 +107,9 @@ export class Game extends EventEmitter {
             word: this.word,
         });
 
-        // TODO: ADD TIMER
+        this.timer = setTimeout(() => {
+            this.endTurn("timeout");
+        }, ROUND_DURATION_MS);
     }
 
     endGame() {
@@ -156,8 +167,8 @@ export class Game extends EventEmitter {
         if (this.phase !== RoundPhase.DRAWING) {
             return;
         }
-        // TODO: CLEAR TIMER HERE
-        // TODO: DO A SMALL TIMEOUT SUMMARY_DURATION_MS
+        this.phase = RoundPhase.ROUNDSUMMARY;
+        this.#clearTimer();
         this.phaseEndsAt = Date.now() + SUMMARY_DURATION_MS;
 
         this.emit(WsEvent.ENDROUND, {
@@ -167,6 +178,10 @@ export class Game extends EventEmitter {
             scores: Object.fromEntries(this.scores),
             nextTurnAt: this.phaseEndsAt,
         });
+
+        this.timer = setTimeout(() => {
+            this.startNextTurn();
+        }, SUMMARY_DURATION_MS);
     }
 
 }
