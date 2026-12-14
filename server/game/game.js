@@ -113,6 +113,8 @@ export class Game extends EventEmitter {
     }
 
     endGame() {
+        this.#clearTimer();
+        this.phase = null;
         console.log("Game ended");
         this.emit(WsEvent.ENDGAME, {
             lobbyId: this.lobbyId,
@@ -121,6 +123,10 @@ export class Game extends EventEmitter {
     }
 
     handleGuess(userId, content) {
+        if (this.phase !== RoundPhase.DRAWING) {
+            return;
+        }
+
         if (userId === this.drawerId) {
             this.emit(WsEvent.ERROR, {
                 userId,

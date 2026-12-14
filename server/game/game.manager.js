@@ -1,6 +1,8 @@
 import {Game} from "./game.js";
 import {WsEvent} from "../enums/wsEvents.enum.js";
 import { sendToLobby, sendToUser } from "../ws/ws.js";
+import * as lobbyService from "../services/lobby.service.js";
+import {LobbyState} from "../enums/lobbystate.enum.js";
 
 const activeGames = new Map();
 
@@ -35,8 +37,16 @@ export function bindGameEvents  (game) {
     });
 
     game.on(WsEvent.ENDGAME, async (payload) => {
-        sendToLobby(game.players, WsEvent.ENDGAME, payload);
-        removeGame(game.lobbyId);
+        try {
+            sendToLobby(game.players, WsEvent.ENDGAME, payload);
+        } finally {
+            endGame(game.lobbyId);
+            try {
+                await lobbyService.updateLobbyStatus(game.lobbyId, LobbyState.FINISHED);
+            } catch (err) {
+                console.error(`Failed to mark lobby ${game.lobbyId} as finished:`, err);
+            }
+        }
     });
 
     game.on(WsEvent.ERROR, ({ userId, message }) => {
@@ -54,10 +64,6 @@ export function submitGuess(lobbyId, userId, content) {
     return { ok: true };
 }
 
-export function getGame(lobbyId) {
-    return activeGames.get(lobbyId) ?? null;
-}
-
-export function removeGame(lobbyId) {
+export function endGame(lobbyId) {
     activeGames.delete(lobbyId);
 }

@@ -3,6 +3,8 @@ import { createGame } from "../game/game.manager.js";
 import * as lobbyRepo from "../repositories/lobby.repository.js";
 import * as userRepo from "../repositories/user.repository.js";
 
+const VALID_LOBBY_STATES = new Set(Object.values(LobbyState));
+
 export async function getAllLobbies() {
 	return await lobbyRepo.findAll();
 }
@@ -93,7 +95,10 @@ export async function startLobbyGame(lobbyId) {
 		return { error: "At least 2 players are required to start", status: 400 };
 	}
 
-	await lobbyRepo.updateStatus(lobbyId, LobbyState.INGAME);
+	const statusResult = await updateLobbyStatus(lobbyId, LobbyState.INGAME);
+	if (statusResult.error) {
+		return statusResult;
+	}
 
 	const game = createGame(lobbyId, users);
 	game.start();
@@ -102,4 +107,18 @@ export async function startLobbyGame(lobbyId) {
 		lobbyId,
 		status: LobbyState.INGAME,
 	};
+}
+
+
+export async function updateLobbyStatus(lobbyId, status) {
+	if (!VALID_LOBBY_STATES.has(status)) {
+		return { error: `Invalid lobby status: ${status}`, status: 400 };
+	}
+
+	const updated = await lobbyRepo.updateStatus(lobbyId, status);
+	if (!updated) {
+		return { error: "Lobby not found", status: 404 };
+	}
+
+	return { lobbyId, status };
 }
