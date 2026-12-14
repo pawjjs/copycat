@@ -1,5 +1,5 @@
 import { Enum } from "./enum.js";
 
-const LobbyState = Enum(["waiting", "in_game", "finished"]);
+const LobbyState = Enum(["waiting", "inGame", "finished"]);
 
 export { LobbyState };

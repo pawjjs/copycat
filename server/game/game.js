@@ -183,5 +183,4 @@ export class Game extends EventEmitter {
             this.startNextTurn();
         }, SUMMARY_DURATION_MS);
     }
-
 }
