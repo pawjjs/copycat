@@ -46,25 +46,9 @@ export function initWebSocket(httpServer) {
 			return;
 		}
 
+		let decodedToken;
 		try {
-			const decodedToken = jwt.verify(token, jwt_secret);
-
-			const now = Date.now();
-			for (const [jti, expiresAt] of blackListedTokens) {
-				if (expiresAt > now) break;
-				blackListedTokens.delete(jti);
-			}
-
-			if (
-				decodedToken.type !== "ws" ||
-				!decodedToken.id ||
-				!decodedToken.jti ||
-				blackListedTokens.has(decodedToken.jti)
-			) {
-				throw Object.assign(new Error("Invalid ticket."), { status: 401 });
-			}
-			blackListedTokens.set(decodedToken.jti, decodedToken.exp * 1000); //from sec to millisecond so  *1000
-			req.user = decodedToken;
+			decodedToken = jwt.verify(token, jwt_secret);
 		} catch (e) {
 			const status = e.status || 401;
 			rejectUpgrade(
@@ -74,6 +58,23 @@ export function initWebSocket(httpServer) {
 			);
 			return;
 		}
+		const now = Date.now();
+		for (const [jti, expiresAt] of blackListedTokens) {
+			if (expiresAt > now) break;
+			blackListedTokens.delete(jti);
+		}
+
+		if (
+			decodedToken.type !== "ws" ||
+			!decodedToken.id ||
+			!decodedToken.jti ||
+			blackListedTokens.has(decodedToken.jti)
+		) {
+			rejectUpgrade(socket, 401, "Unauthorized");
+			return;
+		}
+		blackListedTokens.set(decodedToken.jti, decodedToken.exp * 1000); //from sec to millisecond so  *1000
+		req.user = decodedToken;
 
 		webSocketServer.handleUpgrade(req, socket, head, (ws) => {
 			webSocketServer.emit("connection", ws, req);
