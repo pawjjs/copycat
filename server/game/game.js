@@ -27,7 +27,7 @@ export class Game extends EventEmitter {
         this.guessedBy = new Set();
         this.scores = new Map(players.map((p) => [p.id, 0]));
 
-        this.usedWords = null;
+        this.usedWords = new Set();
         this.word = WORDS[Math.floor(Math.random() * WORDS.length)];
 
         this.phaseEndsAt = null;
@@ -51,6 +51,7 @@ export class Game extends EventEmitter {
     }
 
     #pickWord(){
+        //TODO: not use usedWords
         const chosen = WORDS[Math.floor(Math.random() * WORDS.length)];
         this.usedWords.add(chosen);
         return chosen;
@@ -109,6 +110,13 @@ export class Game extends EventEmitter {
     }
 
     handleGuess(userId, content) {
+        if (userId === this.drawerId) {
+            this.emit(WsEvent.ERROR, {
+                userId,
+                message: "You are drawing right now, you cannot guess.",
+            });
+            return;
+        }
 
         if (this.guessedBy.has(userId)) {
             this.emit(WsEvent.ERROR, {
