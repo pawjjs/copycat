@@ -16,8 +16,12 @@ const WsEvent = Enum([
 	"guess",
 	"wordGuessed",
 	"startRound",
+	"endRound",
+	"endGame",
 	"secretWord",
 	"wrongGuess",
+	"timeout",
+	"everyoneGuested"
 
 	// Canvas
 ]);

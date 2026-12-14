@@ -4,35 +4,84 @@ import {WsEvent} from "../enums/wsEvents.enum.js";
 
 const WORDS = ["bujnowski", "diego", "gomez"];
 
+
+const ROUND_DURATION_MS = 60_000;
+const SUMMARY_DURATION_MS = 5_000;
+
 export class Game extends EventEmitter {
     constructor(lobbyId, players) {
         super();
 
         this.lobbyId = lobbyId;
+        this.totalRounds = players.count() || 2; // TODO: Options
+        this.currentRound = 0;
+        this.drawerId = -1;
         this.players = players;
+
+        this.drawerQueue = new Set(
+            players
+                .map((p) => ({id: p.id, nickname: p.nickname}))
+                .sort(() => Math.random() - 0.5),
+        );
         this.phase = RoundPhase.DRAWING;
         this.guessedBy = new Set();
         this.scores = new Map(players.map((p) => [p.id, 0]));
 
+        this.usedWords = null;
         this.word = WORDS[Math.floor(Math.random() * WORDS.length)];
-        const drawer = players[Math.floor(Math.random() * players.length)];
-        this.drawerId = drawer.id;
 
+        this.phaseEndsAt = null;
         this.#registerListeners();
     }
 
     #registerListeners() {
         this.on(WsEvent.GUESS, ({userId, content}) => {
-           this.handleGuess(userId, content);
+            this.handleGuess(userId, content);
         });
     }
 
-    start(){
+    #queueFront(queue){
+        const frontValue = queue.values().next().value;
+        if(!frontValue) {
+            return null;
+        }
+
+        queue.delete(frontValue);
+        return frontValue;
+    }
+
+    start() {
+        this.startNextTurn();
+    }
+
+    startNextTurn() {
+        this.currentTurn++;
+
+        if (this.currentTurn === this.totalRounds) {
+            this.endGame();
+            return;
+        }
+
+        const drawer = this.#queueFront(this.drawerQueue);
+
+        if(!drawer){
+            this.endGame();
+            return;
+            //TODO: Eventually it should build new Queue from scratch
+        }
+
+        this.phase = RoundPhase.DRAWING;
+        this.guessedBy.clear();
+        this.phaseEndsAt = Date.now() + ROUND_DURATION_MS;
+
         this.emit(WsEvent.STARTROUND, {
             lobbyId: this.lobbyId,
             phase: this.phase,
             drawerId: this.drawerId,
             wordLength: this.word.length,
+            currentRound: this.currentRound,
+            totalRounds: this.totalRounds,
+            phaseEndsAt: this.phaseEndsAt,
         });
 
         this.emit(WsEvent.SECRETWORD, {
@@ -40,9 +89,18 @@ export class Game extends EventEmitter {
             word: this.word,
         });
 
+        // TODO: ADD TIMER
     }
 
-    handleGuess(userId, content){
+    endGame() {
+        console.log("Game ended");
+        this.emit(WsEvent.ENDGAME, {
+            lobbyId: this.lobbyId,
+            leaderboard,
+        });
+    }
+
+    handleGuess(userId, content) {
 
         if (this.guessedBy.has(userId)) {
             this.emit(WsEvent.ERROR, {
@@ -56,20 +114,43 @@ export class Game extends EventEmitter {
             return;
         }
 
-        if (content.trim().toLowerCase() === this.word.toLowerCase()){
+        if (content.trim().toLowerCase() === this.word.toLowerCase()) {
             this.guessedBy.add(userId);
             this.scores.set(userId, (this.scores.get(userId) ?? 0) + 100);
+            this.scores.set(this.drawerId, (this.scores.get(this.drawerId) ?? 0) + (100 / this.players.count()));
 
             this.emit(WsEvent.WORDGUESSED, {
                 userId,
                 scores: Object.fromEntries(this.scores),
             })
+
+            const totalGuessers = this.players.length - 1;
+            if (this.guessedBy.size >= totalGuessers) {
+                this.endTurn("allGuessed");
+            }
         } else {
             this.emit(WsEvent.WRONGGUESS, {
                 userId,
                 guess: content.trim(),
             });
         }
+    }
+
+    endTurn(reason = WsEvent.TIMEOUT) {
+        if (this.phase !== RoundPhase.DRAWING) {
+            return;
+        }
+        // TODO: CLEAR TIMER HERE
+        // TODO: DO A SMALL TIMEOUT SUMMARY_DURATION_MS
+        this.phaseEndsAt = Date.now() + SUMMARY_DURATION_MS;
+
+        this.emit(WsEvent.ENDROUND, {
+            lobbyId: this.lobbyId,
+            reason,
+            word: this.word,
+            scores: Object.fromEntries(this.scores),
+            nextTurnAt: this.phaseEndsAt,
+        });
     }
 
 }
