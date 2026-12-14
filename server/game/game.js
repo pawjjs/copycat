@@ -13,7 +13,7 @@ export class Game extends EventEmitter {
         super();
 
         this.lobbyId = lobbyId;
-        this.totalRounds = players.count() || 2; // TODO: Options
+        this.totalRounds = players.length || 2; // TODO: Options
         this.currentRound = 0;
         this.drawerId = -1;
         this.players = players;
@@ -50,14 +50,20 @@ export class Game extends EventEmitter {
         return frontValue;
     }
 
+    #pickWord(){
+        const chosen = WORDS[Math.floor(Math.random() * WORDS.length)];
+        this.usedWords.add(chosen);
+        return chosen;
+    }
+
     start() {
         this.startNextTurn();
     }
 
     startNextTurn() {
-        this.currentTurn++;
+        this.currentRound++;
 
-        if (this.currentTurn === this.totalRounds) {
+        if (this.currentRound > this.totalRounds) {
             this.endGame();
             return;
         }
@@ -70,8 +76,10 @@ export class Game extends EventEmitter {
             //TODO: Eventually it should build new Queue from scratch
         }
 
+        this.drawerId = drawer.id;
         this.phase = RoundPhase.DRAWING;
         this.guessedBy.clear();
+        this.word = this.#pickWord();
         this.phaseEndsAt = Date.now() + ROUND_DURATION_MS;
 
         this.emit(WsEvent.STARTROUND, {
@@ -96,7 +104,7 @@ export class Game extends EventEmitter {
         console.log("Game ended");
         this.emit(WsEvent.ENDGAME, {
             lobbyId: this.lobbyId,
-            leaderboard,
+            // TODO: summary or leaderboard,
         });
     }
 
@@ -117,7 +125,7 @@ export class Game extends EventEmitter {
         if (content.trim().toLowerCase() === this.word.toLowerCase()) {
             this.guessedBy.add(userId);
             this.scores.set(userId, (this.scores.get(userId) ?? 0) + 100);
-            this.scores.set(this.drawerId, (this.scores.get(this.drawerId) ?? 0) + (100 / this.players.count()));
+            this.scores.set(this.drawerId, (this.scores.get(this.drawerId) ?? 0) + (100 / this.players.length));
 
             this.emit(WsEvent.WORDGUESSED, {
                 userId,
