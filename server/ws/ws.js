@@ -52,7 +52,7 @@ export function attachGameToWs(game) {
 
 export function initWebSocket(httpServer) {
 	const { jwt_secret } = getEnv("JWT");
-	const blackListedTickets = new Map();
+	const blackListedTokens = new Map();
 
 	const webSocketServer = new WebSocketServer({
 		noServer: true,
@@ -70,20 +70,20 @@ export function initWebSocket(httpServer) {
 			const decodedToken = jwt.verify(token, jwt_secret);
 
 			const now = Date.now();
-			for (const [jti, expiresAt] of blackListedTickets) {
+			for (const [jti, expiresAt] of blackListedTokens) {
 				if (expiresAt > now) break;
-				blackListedTickets.delete(jti);
+				blackListedTokens.delete(jti);
 			}
 
 			if (
 				decodedToken.type !== "ws" ||
 				!decodedToken.id ||
 				!decodedToken.jti ||
-				blackListedTickets.has(decodedToken.jti)
+				blackListedTokens.has(decodedToken.jti)
 			) {
 				throw Object.assign(new Error("Invalid ticket."), { status: 401 });
 			}
-			blackListedTickets.set(decodedToken.jti, decodedToken.exp * 1000); //from sec to millisecond so  *1000
+			blackListedTokens.set(decodedToken.jti, decodedToken.exp * 1000); //from sec to millisecond so  *1000
 			req.user = decodedToken;
 		} catch (e) {
 			const status = e.status || 401;

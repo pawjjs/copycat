@@ -13,8 +13,7 @@ export const verifyAccessToken = (req, res, next) => {
 	}
 
 	try {
-		const decoded = authService.validateTokenSignature(token);
-
+		const decoded = authService.decodeToken(token);
 		if (decoded.type === "ws") {
 			return res.status(401).json({ error: "Invalid token type." });
 		}
