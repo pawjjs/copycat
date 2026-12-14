@@ -1,0 +1,38 @@
+:root {
+    --cream: #F2EFE7;
+    --mint: #C8DFDB;
+    --sky: #66A3BF;
+    --blue: #3368A0;
+    --ink: #162638;
+    --burgundy: #990000;
+
+    --bg-main: var(--cream);
+    --bg-secondary: var(--mint);
+    --detail: var(--sky);
+    --accent: var(--blue);
+    --text: var(--ink);
+    --error: var(--burgundy);
+}
+body {
+    margin: 0;
+    background-color: var(--bg-main);
+    color: var(--text);
+}
+
+a {
+    color: var(--text);
+}
+.btn {
+    background: var(--detail);
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--accent);
+    text-decoration: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+.btn:hover {
+    background: var(--accent);
+
+}
