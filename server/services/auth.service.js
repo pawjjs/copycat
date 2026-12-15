@@ -66,11 +66,11 @@ const generateTokenPair = (data) => {
 	const { jwt_secret, jwt_auth_lifetime, jwt_refresh_lifetime } = getEnv("JWT");
 
 	const access_token = jwt.sign(data, jwt_secret, {
-		expiresIn: +jwt_auth_lifetime,
+		expiresIn: +jwt_auth_lifetime || 3600,
 	});
 
-	const refresh_token = jwt.sign({}, jwt_secret, {
-		expiresIn: +jwt_refresh_lifetime,
+	const refresh_token = jwt.sign(data, jwt_secret, {
+		expiresIn: +jwt_refresh_lifetime || 3600 * 1200,
 	});
 
 	return { access_token, refresh_token };
@@ -87,4 +87,21 @@ const validateTokenSignature = (token) => {
 	}
 };
 
-export { generateTokenPair, login, register, validateTokenSignature };
+const decodeToken = (token) => {
+	try {
+		const { jwt_secret } = getEnv("JWT");
+		return jwt.verify(token, jwt_secret);
+	} catch (_e) {
+		throw Object.assign(new Error("Invalid token."), {
+			status: 401,
+		});
+	}
+};
+
+export {
+	decodeToken,
+	generateTokenPair,
+	login,
+	register,
+	validateTokenSignature,
+};

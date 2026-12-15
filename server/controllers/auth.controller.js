@@ -65,4 +65,20 @@ const validateTokens = async (req, res) => {
 	}
 };
 
-export { login, register, validateTokens };
+const refreshTokens = (req, res) => {
+	const { refresh_token } = req.body;
+
+	// TODO: add blacklisting refresh tokens, currently added on a different branch
+	try {
+		const { nickname, role, id } = authService.decodeToken(refresh_token);
+		const tokens = authService.generateTokenPair({ nickname, role, id });
+
+		res.status(200).json(tokens);
+	} catch (e) {
+		res
+			.status(e.status || 500)
+			.json({ error: !e.status ? "Internal server error." : e.message });
+	}
+};
+
+export { login, refreshTokens, register, validateTokens };
