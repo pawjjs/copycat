@@ -94,8 +94,7 @@ const authMiddleware = (req, res, next) => {
 	}
 
 	try {
-		authService.validateTokenSignature(token);
-		req.user = authService.validateTokenExpiration(token);
+		req.user = authService.validateToken(token);
 		next();
 	} catch {
 		res.status(401).json({ message: "Invalid token provided." });
