@@ -66,9 +66,15 @@ const validateTokenValidationData = [
 	validationFailureHandler,
 ];
 
+const validateTokenRefreshData = [
+	createTokenValidatorChain("refresh_token"),
+	validationFailureHandler,
+];
+
 export {
 	createLoginValidationChain,
 	createSecretValidatorChain,
+	validateTokenRefreshData,
 	validateTokenValidationData,
 	validateUserCreationData,
 	validateUserCredentials,

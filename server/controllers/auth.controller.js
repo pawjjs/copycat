@@ -65,6 +65,22 @@ const validateTokens = async (req, res) => {
 	}
 };
 
+const refreshTokens = (req, res) => {
+	const { refresh_token } = req.body;
+
+	// TODO: add blacklisting refresh tokens, currently added on a different branch
+	try {
+		const { nickname, role, id } = authService.decodeToken(refresh_token);
+		const tokens = authService.generateTokenPair({ nickname, role, id });
+
+		res.status(200).json(tokens);
+	} catch (e) {
+		res
+			.status(e.status || 500)
+			.json({ error: !e.status ? "Internal server error." : e.message });
+	}
+};
+
 const authMiddleware = (req, res, next) => {
 	const header = req.headers.authorization;
 
@@ -86,4 +102,4 @@ const authMiddleware = (req, res, next) => {
 	}
 };
 
-export { authMiddleware, login, register, validateTokens };
+export { authMiddleware, login, refreshTokens, register, validateTokens };

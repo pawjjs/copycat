@@ -1,6 +1,7 @@
 import { Router } from "express";
 import * as authController from "../controllers/auth.controller.js";
 import {
+	validateTokenRefreshData,
 	validateTokenValidationData,
 	validateUserCreationData,
 	validateUserCredentials,
@@ -121,5 +122,35 @@ router.post("/login", validateUserCredentials, authController.login);
  *       409:
  *         description: Login or nickname is already taken.
  */ router.post("/register", validateUserCreationData, authController.register);
+
+/**
+ * @openapi
+ * /auth/refresh:
+ *   post:
+ *     tags:
+ *       - Auth
+ *     summary: Obtain new tokens
+ *     description: Receive refresh tokens and return a fresh pair of access and refresh tokens
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - refresh_token
+ *             properties:
+ *               refresh_token:
+ *                 type: string
+ *                 example: token
+ *     responses:
+ *       200:
+ *         description: Successfully refreshed. Returns authentication tokens.
+ *       400:
+ *         description: Bad request. Invalid input data.
+ *       401:
+ *         description: Invalid signature or expired token.
+ */
+router.get("/refresh", validateTokenRefreshData, authController.refreshTokens);
 
 export default router;
