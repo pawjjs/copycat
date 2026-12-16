@@ -1,5 +1,6 @@
 import { UserRole } from "../enums/user.role.enum.js";
 import * as authService from "../services/auth.service.js";
+import { validateAuthorization } from "../validators/auth.validator.js";
 
 const login = async (req, res) => {
 	try {
@@ -82,13 +83,9 @@ const refreshTokens = (req, res) => {
 };
 
 const authMiddleware = (req, res, next) => {
-	const header = req.headers.authorization;
+	const { authorization } = req.headers;
 
-	if (!header) {
-		return res.status(401).json({ message: "No tokens provided." });
-	}
-
-	const token = header.split(" ")[1];
+	const token = authorization.split(" ")[1];
 	if (!token) {
 		return res.status(401).json({ message: "Invalid token." });
 	}
@@ -101,4 +98,6 @@ const authMiddleware = (req, res, next) => {
 	}
 };
 
-export { authMiddleware, login, refreshTokens, register, validateTokens };
+const authRoute = [validateAuthorization, authMiddleware];
+
+export { authRoute, login, refreshTokens, register, validateTokens };
