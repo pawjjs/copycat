@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { authRoute } from "../controllers/auth.controller.js";
 import * as lobbyController from "../controllers/lobby.controller.js";
-import {createLobbyValidatorChain, validateLobbyAndUserId, validateLobbyId} from "../validators/lobby.validator.js";
+import { validateLobbyAndUserId, validateLobbyId} from "../validators/lobby.validator.js";
 
 const router = Router();
 

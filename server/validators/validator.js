@@ -1,3 +1,5 @@
+import {validationResult} from "express-validator";
+
 const validationFailureHandler = (req, res, next) => {
     const validationErrors = validationResult(req);
     if (!validationErrors.isEmpty()) {
