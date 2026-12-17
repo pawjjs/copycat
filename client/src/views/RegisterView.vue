@@ -56,13 +56,15 @@ async function handleSignUp() {
 
 <style scoped>
 .signup-form {
-  background: #add8e6;
-  border: 2px solid #79b6c9;
+  background: var(--bg-secondary);
+  border: 2px solid var(--detail);
   border-radius: 12px;
-  padding: 12px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 20px;
+  margin: 50px;
+  min-height: 65vh;
 }
 label {
   display: flex;
@@ -75,18 +77,9 @@ label {
   gap: 20px;
   justify-content: flex-end;
 }
-.btn {
-  background: #79b6c9;
-  padding: 6px 12px;
-  border-radius: 6px;
-  border: 2px solid #add8e6;
-  text-decoration: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
+
 .error {
-  color: #990000;
+  color: var(--error);
   font-size: 14px;
 }
 </style>

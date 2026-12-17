@@ -1,5 +1,11 @@
 <script setup>
+import { isLoggedIn } from '../utils/auth.js'
 
+function signOut() {
+  localStorage.removeItem('access_token')
+  localStorage.removeItem('refresh_token')
+  isLoggedIn.value = false
+}
 </script>
 
 <template>
@@ -9,20 +15,22 @@
     </RouterLink>
     <div class="router-links">
       <RouterLink to="/lobbies">Lobbies</RouterLink>
-      <RouterLink to="/login">Sign in</RouterLink>
+      <RouterLink  v-if="!isLoggedIn" to="/login">Sign in</RouterLink>
+      <RouterLink v-else to="/" @click="signOut">Sign out</RouterLink>
     </div>
   </nav>
 </template>
 
 <style scoped>
 .navbar {
-  background: var(--detail);
+  background: var(--white);
   position: relative;
   display: flex;
   align-items: center;
   justify-content: flex-end;
   padding: 25px;
-
+  border-bottom: 2px var(--shadow);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 .app-name {
   position: absolute;

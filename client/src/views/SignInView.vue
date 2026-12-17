@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { apiFetch } from '@/utils/api'
 import { useRouter } from 'vue-router'
+import { isLoggedIn } from '../utils/auth.js'
 const router = useRouter()
 const login = ref('')
 const password = ref('')
@@ -22,6 +23,7 @@ async function handleSignIn() {
   }
   localStorage.setItem('access_token', data.access_token)
   localStorage.setItem('refresh_token', data.refresh_token)
+  isLoggedIn.value = true
   router.push('/lobbies')
 }
 </script>
@@ -48,13 +50,16 @@ async function handleSignIn() {
 
 <style scoped>
 .signin-form {
-  background: #add8e6;
-  border: 2px solid #79b6c9;
+  background: var(--white);
+  border: 2px solid var(--detail);
   border-radius: 12px;
-  padding: 12px;
+  padding: 20px 50px 20px 50px;
   display: flex;
   flex-direction: column;
   gap: 20px;
+  margin: 50px auto;
+  min-height: 70vh;
+  max-width: 60vw;
 }
 label {
   display: flex;
@@ -67,18 +72,8 @@ label {
   gap: 20px;
   justify-content: flex-end;
 }
-.btn {
-  background: #79b6c9;
-  padding: 6px 12px;
-  border-radius: 6px;
-  border: 2px solid #add8e6;
-  text-decoration: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
 .error {
-  color: #990000;
+  color: var(--error);
   font-size: 14px;
 }
 </style>

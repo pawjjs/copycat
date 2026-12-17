@@ -13,10 +13,12 @@
 
 <style scoped>
 .main-container {
-  background: var(--bg-secondary);
-  margin: 50px;
-  padding: 50px;
-  min-height: 65vh;
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 10px;
+  margin: 50px 100px 50px 100px;
+  padding: 20px 20px 20px 40px;
+  min-height: 70vh;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 .btn-container {
   display: flex;
