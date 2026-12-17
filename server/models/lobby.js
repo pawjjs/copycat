@@ -1,4 +1,5 @@
 import { Model } from "sequelize";
+import { LobbyState } from "../enums/lobbystate.enum.js";
 
 export default (sequelize, DataTypes) => {
 	class lobby extends Model {
@@ -8,13 +9,13 @@ export default (sequelize, DataTypes) => {
 		 * The `models/index` file will call this method automatically.
 		 */
 		static associate(models) {
-			lobby.hasMany(models.player, {
+			lobby.hasMany(models.user, {
 				foreignKey: "lobby_id",
-				as: "players",
+				as: "users",
 			});
 		}
 	}
-
+	// TODO: need to change lobby id how it works, maybe UUID
 	lobby.init(
 		{
 			id: {
@@ -22,7 +23,11 @@ export default (sequelize, DataTypes) => {
 				primaryKey: true,
 				autoIncrement: true,
 			},
-			status: DataTypes.STRING,
+			status: {
+				type: DataTypes.STRING,
+				allowNull: false,
+				defaultValue: LobbyState.WAITING,
+			},
 		},
 		{
 			sequelize,

@@ -19,6 +19,10 @@ export async function register(
 	});
 }
 
+export async function findById(id) {
+	return User.findByPk(id);
+}
+
 export async function findByLoginOrNickname(login, nickname) {
 	return User.findOne({
 		where: {
@@ -33,4 +37,25 @@ export async function findByLogin(login) {
 			login: login,
 		},
 	});
+}
+
+export async function leaveLobbyById(userId) {
+	const [affectedRows] = await User.update(
+		{ lobby_id: null },
+		{
+			where: {
+				id: userId,
+			},
+		},
+	);
+	return affectedRows > 0;
+}
+
+export async function deleteById(userId) {
+	const deletedRows = await User.destroy({
+		where: {
+			id: userId,
+		},
+	});
+	return deletedRows > 0;
 }

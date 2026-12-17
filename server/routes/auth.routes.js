@@ -1,5 +1,6 @@
 import { Router } from "express";
 import * as authController from "../controllers/auth.controller.js";
+import { verifyAccessToken } from "../middlewares/auth.middleware.js";
 import {
 	validateTokenRefreshData,
 	validateTokenValidationData,
@@ -122,6 +123,24 @@ router.post("/login", validateUserCredentials, authController.login);
  *       409:
  *         description: Login or nickname is already taken.
  */ router.post("/register", validateUserCreationData, authController.register);
+
+/**
+ * @openapi
+ * /auth/ws-token:
+ *   post:
+ *     tags:
+ *       - Auth
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Success (returned ws token).
+ *       401:
+ *         description: Missing, invalid, or expired access token.
+ *       500:
+ *         description: Internal server error.
+ */
+router.post("/ws-token", verifyAccessToken, authController.issueWsToken);
 
 /**
  * @openapi

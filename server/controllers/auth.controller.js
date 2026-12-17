@@ -82,23 +82,34 @@ const refreshTokens = (req, res) => {
 	}
 };
 
+const issueWsToken = (req, res) => {
+    try {
+        const tokenData = authService.generateWsToken(req.user.id);
+        res.status(200).json(tokenData);
+    } catch (e) {
+        res
+            .status(e.status || 500)
+            .json({ error: !e.status ? "Internal server error." : e.message });
+    }
+};
+
 const authMiddleware = (req, res, next) => {
-	const { authorization } = req.headers;
+    const { authorization } = req.headers;
 
-	const token = authorization.split(" ")[1];
-	if (!token) {
-		return res.status(401).json({ message: "Invalid token." });
-	}
+    const token = authorization.split(" ")[1];
+    if (!token) {
+        return res.status(401).json({ message: "Invalid token." });
+    }
 
-	try {
-		const { id } = authService.decodeToken(token);
-		req.user = { id };
-		next();
-	} catch {
-		res.status(401).json({ message: "Invalid token provided." });
-	}
+    try {
+        const { id } = authService.decodeToken(token);
+        req.user = { id };
+        next();
+    } catch {
+        res.status(401).json({ message: "Invalid token provided." });
+    }
 };
 
 const authRoute = [validateAuthorization, authMiddleware];
 
-export { authRoute, login, refreshTokens, register, validateTokens };
+export { authRoute, issueWsToken, login, refreshTokens, register, validateTokens };

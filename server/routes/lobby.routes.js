@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { authRoute } from "../controllers/auth.controller.js";
 import * as lobbyController from "../controllers/lobby.controller.js";
+import { validateLobbyAndUserId, validateLobbyId} from "../validators/lobby.validator.js";
 
 const router = Router();
 
@@ -40,7 +41,7 @@ router.get("/", authRoute, lobbyController.getLobbies);
  *       404:
  *         description: Not found
  */
-router.get("/:id", lobbyController.getLobby);
+router.get("/:id", validateLobbyId, lobbyController.getLobby);
 
 /**
  * @openapi
@@ -72,6 +73,7 @@ router.post("/create", lobbyController.createLobby);
  *         required: true
  *         schema:
  *           type: integer
+ *           example: 1
  *     requestBody:
  *       description: Choose player to join
  *       required: true
@@ -80,11 +82,12 @@ router.post("/create", lobbyController.createLobby);
  *           schema:
  *             type: object
  *             required:
- *               - playerId
+ *               - userId
  *             properties:
- *               playerId:
- *                 type: integer
- *                 example: 0
+ *               userId:
+ *                 type: string
+ *                 format: uuid
+ *                 example: 550e8400-e29b-41d4-a716-446655440000
  *     responses:
  *       200:
  *         description: Success
@@ -93,34 +96,36 @@ router.post("/create", lobbyController.createLobby);
  *       404:
  *         description: Not found
  */
-router.post("/:id/join", lobbyController.joinLobby);
+router.post("/:id/join", validateLobbyAndUserId, lobbyController.joinLobby);
 
 /**
  * @openapi
- * /lobbies/{id}/leave:
+ * /lobbies/{id}/kick:
  *   delete:
  *     tags:
  *       - Lobby
- *     summary: Leave lobby by id
+ *     summary: Kick user from lobby by id
  *     parameters:
  *       - name: id
  *         in: path
  *         required: true
  *         schema:
  *           type: integer
+ *           example: 1
  *     requestBody:
- *       description: Choose player to leave
+ *       description: Choose user to kick
  *       required: true
  *       content:
  *         application/json:
  *           schema:
  *             type: object
  *             required:
- *               - playerId
+ *               - userId
  *             properties:
- *               playerId:
- *                 type: integer
- *                 example: 0
+ *               userId:
+ *                 type: string
+ *                 format: uuid
+ *                 example: 550e8400-e29b-41d4-a716-446655440000
  *     responses:
  *       200:
  *         description: Success
@@ -129,7 +134,7 @@ router.post("/:id/join", lobbyController.joinLobby);
  *       404:
  *         description: Not found
  */
-router.delete("/:id/leave", lobbyController.leaveLobby);
+router.delete("/:id/kick", validateLobbyAndUserId, lobbyController.kickFromLobby);
 
 /**
  * @openapi
@@ -152,6 +157,33 @@ router.delete("/:id/leave", lobbyController.leaveLobby);
  *       404:
  *         description: Not Found
  */
-router.delete("/:id", lobbyController.deleteLobby);
+router.delete("/:id", validateLobbyId, lobbyController.deleteLobby);
+
+/**
+ * @openapi
+ * /lobbies/{id}/start:
+ *   post:
+ *     tags:
+ *       - Lobby
+ *     summary: Start game in a lobby
+ *     description: Starts game in a lobby, needs 2 players
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: integer
+ *           example: 1
+ *     responses:
+ *       200:
+ *         description: Game successfully started.
+ *       400:
+ *         description: Invalid lobby ID or fewer than 2 players in the lobby.
+ *       404:
+ *         description: Lobby not found.
+ *       409:
+ *         description: Game has already started or finished.
+ */
+router.post("/:id/start", validateLobbyId, lobbyController.startGame);
 
 export default router;
