@@ -105,7 +105,7 @@ export async function startLobbyGame(lobbyId) {
 
 	return {
 		lobbyId,
-		status: LobbyState.INGAME,
+		status: LobbyState.IN_GAME,
 	};
 }
 
