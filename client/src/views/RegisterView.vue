@@ -49,22 +49,24 @@ async function handleSignUp() {
     <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
     <div class="btn-container">
       <RouterLink to="/" class="btn">Cancel</RouterLink>
-      <button type="submit" class="btn">Sign Up</button>
+      <button type="submit" class="btn">Sign up</button>
     </div>
   </form>
 </template>
 
 <style scoped>
 .signup-form {
-  background: var(--bg-secondary);
+  background: var(--white);
   border: 2px solid var(--detail);
   border-radius: 12px;
-  padding: 20px;
+  padding: 20px 50px 20px 50px;
   display: flex;
   flex-direction: column;
   gap: 20px;
-  margin: 50px;
-  min-height: 65vh;
+  margin: 50px auto;
+  min-height: 70vh;
+  max-width: 60vw;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 label {
   display: flex;

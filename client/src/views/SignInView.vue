@@ -60,6 +60,7 @@ async function handleSignIn() {
   margin: 50px auto;
   min-height: 70vh;
   max-width: 60vw;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 label {
   display: flex;
