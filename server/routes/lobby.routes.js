@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { authRoute } from "../controllers/auth.controller.js";
 import * as lobbyController from "../controllers/lobby.controller.js";
-import {createLobbyValidatorChain, validateLobbyId} from "../validators/lobby.validator.js";
+import {createLobbyValidatorChain, validateLobbyAndUserId, validateLobbyId} from "../validators/lobby.validator.js";
 
 const router = Router();
 
@@ -96,7 +96,7 @@ router.post("/create", lobbyController.createLobby);
  *       404:
  *         description: Not found
  */
-router.post("/:id/join", lobbyController.joinLobby);
+router.post("/:id/join", validateLobbyAndUserId, lobbyController.joinLobby);
 
 /**
  * @openapi
@@ -134,7 +134,7 @@ router.post("/:id/join", lobbyController.joinLobby);
  *       404:
  *         description: Not found
  */
-router.delete("/:id/kick", lobbyController.kickFromLobby);
+router.delete("/:id/kick", validateLobbyAndUserId, lobbyController.kickFromLobby);
 
 /**
  * @openapi
@@ -157,7 +157,7 @@ router.delete("/:id/kick", lobbyController.kickFromLobby);
  *       404:
  *         description: Not Found
  */
-router.delete("/:id", lobbyController.deleteLobby);
+router.delete("/:id", validateLobbyId, lobbyController.deleteLobby);
 
 /**
  * @openapi
@@ -184,6 +184,6 @@ router.delete("/:id", lobbyController.deleteLobby);
  *       409:
  *         description: Game has already started or finished.
  */
-router.post("/:id/start", lobbyController.startGame);
+router.post("/:id/start", validateLobbyId, lobbyController.startGame);
 
 export default router;

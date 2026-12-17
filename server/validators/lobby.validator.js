@@ -6,12 +6,25 @@ const createLobbyValidatorChain = () =>
         .exists()
         .isNumeric()
         .toInt()
+        .withMessage("Valid lobby id must be provided");
 
 
+const createUserValidatorChain = () =>
+    body("userId")
+        .exists()
+        .isUUID()
+        .notEmpty()
+        .withMessage("Valid user id must be provided");
 
 
 const validateLobbyId = [
     createLobbyValidatorChain(),
     validationFailureHandler
 ]
-export {validateLobbyId}
+
+const validateLobbyAndUserId = [
+    createLobbyValidatorChain(),
+    createUserValidatorChain(),
+    validationFailureHandler
+]
+export {validateLobbyAndUserId, validateLobbyId}
