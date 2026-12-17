@@ -25,10 +25,6 @@ export async function joinLobby(req, res) {
 	const lobbyId = parseInt(req.params.id, 10);
 	const userId = req.body?.userId;
 
-	if (!userId) {
-		return res.status(400).json({ error: "userId is required" });
-	}
-
 	const result = await lobbyService.joinLobby(lobbyId, userId);
 	if (result.error) {
 		return res.status(result.status).json({ error: result.error });
@@ -45,9 +41,6 @@ export async function kickFromLobby(req, res) {
 	const lobbyId = parseInt(req.params.id, 10);
 	const userId = req.body?.userId;
 
-	if (!userId) {
-		return res.status(400).json({ error: "userId is required" });
-	}
 
 	const result = await lobbyService.kickUserFromLobby(lobbyId, userId);
 	if (result.error) {
