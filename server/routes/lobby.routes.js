@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { authRoute } from "../controllers/auth.controller.js";
 import * as lobbyController from "../controllers/lobby.controller.js";
+import {createLobbyValidatorChain, validateLobbyId} from "../validators/lobby.validator.js";
 
 const router = Router();
 
@@ -40,7 +41,7 @@ router.get("/", authRoute, lobbyController.getLobbies);
  *       404:
  *         description: Not found
  */
-router.get("/:id", lobbyController.getLobby);
+router.get("/:id", validateLobbyId, lobbyController.getLobby);
 
 /**
  * @openapi
