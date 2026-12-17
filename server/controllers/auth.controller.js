@@ -91,7 +91,8 @@ const authMiddleware = (req, res, next) => {
 	}
 
 	try {
-		req.user = authService.validateToken(token);
+		const { id } = authService.decodeToken(token);
+		req.user = { id };
 		next();
 	} catch {
 		res.status(401).json({ message: "Invalid token provided." });

@@ -98,38 +98,10 @@ const decodeToken = (token) => {
 	}
 };
 
-const validateToken = (token) => {
-	const { jwt_secret } = getEnv("JWT");
-	let decoded;
-	try {
-		decoded = jwt.verify(token, jwt_secret);
-	} catch (_e) {
-		throw Object.assign(new Error("Invalid token."), {
-			status: 401,
-		});
-	}
-
-	if (!decoded.exp) {
-		throw Object.assign(new Error("Token has no expiration."), {
-			status: 401,
-		});
-	}
-
-	const now = Math.floor(Date.now() / 1000);
-	if (decoded.exp <= now) {
-		throw Object.assign(new Error("Token expired."), {
-			status: 401,
-		});
-	}
-
-	return decoded;
-};
-
 export {
 	decodeToken,
 	generateTokenPair,
 	login,
 	register,
-	validateToken,
 	validateTokenSignature,
 };
