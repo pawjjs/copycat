@@ -107,12 +107,12 @@ export function initWebSocket(httpServer) {
 			}
 
 			switch (data.type) {
-				case WsEvent.CHATMESSAGE: {
+				case WsEvent.CHAT_MESSAGE: {
 					const client = clients.get(data.to);
 					if (client && client.readyState === WebSocket.OPEN) {
 						client.send(
 							JSON.stringify({
-								type: WsEvent.CHATMESSAGE,
+								type: WsEvent.CHAT_MESSAGE,
 								payload: { from: userId, content: data.content },
 							}),
 						);

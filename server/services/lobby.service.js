@@ -95,7 +95,7 @@ export async function startLobbyGame(lobbyId) {
 		return { error: "At least 2 players are required to start", status: 400 };
 	}
 
-	const statusResult = await updateLobbyStatus(lobbyId, LobbyState.INGAME);
+	const statusResult = await updateLobbyStatus(lobbyId, LobbyState.IN_GAME);
 	if (statusResult.error) {
 		return statusResult;
 	}

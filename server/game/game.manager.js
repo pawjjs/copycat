@@ -14,31 +14,31 @@ export function createGame(lobbyId, players) {
 }
 
 export function bindGameEvents(game) {
-	game.on(WsEvent.STARTROUND, (payload) => {
+	game.on(WsEvent.START_ROUND, (payload) => {
 		sendToLobby(game.players, WsEvent.STARTROUND, payload);
 	});
 
-	game.on(WsEvent.SECRETWORD, ({ userId, word }) => {
-		sendToUser(userId, WsEvent.SECRETWORD, { word });
+	game.on(WsEvent.SECRET_WORD, ({ userId, word }) => {
+		sendToUser(userId, WsEvent.SECRET_WORD, { word });
 	});
-	game.on(WsEvent.WRONGGUESS, ({ userId, guess }) => {
-		sendToUser(userId, WsEvent.WRONGGUESS, {
+	game.on(WsEvent.WRONG_GUESS, ({ userId, guess }) => {
+		sendToUser(userId, WsEvent.WRONG_GUESS, {
 			guess,
 			message: "Incorrect guess",
 		});
 	});
 
-	game.on(WsEvent.WORDGUESSED, (payload) => {
-		sendToLobby(game.players, WsEvent.WORDGUESSED, payload);
+	game.on(WsEvent.WORD_GUESSED, (payload) => {
+		sendToLobby(game.players, WsEvent.WORD_GUESSED, payload);
 	});
 
-	game.on(WsEvent.ENDROUND, (payload) => {
-		sendToLobby(game.players, WsEvent.ENDROUND, payload);
+	game.on(WsEvent.END_ROUND, (payload) => {
+		sendToLobby(game.players, WsEvent.END_ROUND, payload);
 	});
 
-	game.on(WsEvent.ENDGAME, async (payload) => {
+	game.on(WsEvent.END_GAME, async (payload) => {
 		try {
-			sendToLobby(game.players, WsEvent.ENDGAME, payload);
+			sendToLobby(game.players, WsEvent.END_GAME, payload);
 		} finally {
 			endGame(game.lobbyId);
 			try {

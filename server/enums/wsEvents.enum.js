@@ -2,26 +2,25 @@ import { Enum } from "./enum.js";
 
 const WsEvent = Enum([
 	// System
-	"connected",
-	"error",
+	"CONNECTED",
+	"ERROR",
 
 	// Lobby
-	"joinLobby",
+	"JOIN_LOBBY",
 
 	// Chat
-	"chatMessage",
+	"CHAT_MESSAGE",
 
 	// Game
-	"startGame",
-	"guess",
-	"wordGuessed",
-	"startRound",
-	"endRound",
-	"endGame",
-	"secretWord",
-	"wrongGuess",
-	"timeout",
-	"everyoneGuested",
+	"START_GAME",
+	"GUESS",
+	"WORD_GUESSED",
+	"START_ROUND",
+	"END_ROUND",
+	"END_GAME",
+	"SECRET_WORD",
+	"WRONG_GUESS",
+	"TIMEOUT",
 
 	// Canvas
 ]);

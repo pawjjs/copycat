@@ -59,7 +59,7 @@ export class Game extends EventEmitter {
 	}
 
 	#pickWord() {
-		//TODO: not use usedWords
+		//TODO: use usedWords
 		const chosen = WORDS[Math.floor(Math.random() * WORDS.length)];
 		this.usedWords.add(chosen);
 		return chosen;
@@ -92,7 +92,7 @@ export class Game extends EventEmitter {
 		this.word = this.#pickWord();
 		this.phaseEndsAt = Date.now() + ROUND_DURATION_MS;
 
-		this.emit(WsEvent.STARTROUND, {
+		this.emit(WsEvent.START_ROUND, {
 			lobbyId: this.lobbyId,
 			phase: this.phase,
 			drawerId: this.drawerId,
@@ -102,7 +102,7 @@ export class Game extends EventEmitter {
 			phaseEndsAt: this.phaseEndsAt,
 		});
 
-		this.emit(WsEvent.SECRETWORD, {
+		this.emit(WsEvent.SECRET_WORD, {
 			userId: this.drawerId,
 			word: this.word,
 		});
@@ -116,7 +116,7 @@ export class Game extends EventEmitter {
 		this.#clearTimer();
 		this.phase = null;
 		console.log("Game ended");
-		this.emit(WsEvent.ENDGAME, {
+		this.emit(WsEvent.END_GAME, {
 			lobbyId: this.lobbyId,
 			// TODO: summary or leaderboard,
 		});
@@ -155,7 +155,7 @@ export class Game extends EventEmitter {
 				(this.scores.get(this.drawerId) ?? 0) + 100 / this.players.length,
 			);
 
-			this.emit(WsEvent.WORDGUESSED, {
+			this.emit(WsEvent.WORD_GUESSED, {
 				userId,
 				scores: Object.fromEntries(this.scores),
 			});
@@ -165,7 +165,7 @@ export class Game extends EventEmitter {
 				this.endTurn("allGuessed");
 			}
 		} else {
-			this.emit(WsEvent.WRONGGUESS, {
+			this.emit(WsEvent.WRONG_GUESS, {
 				userId,
 				guess: content.trim(),
 			});
@@ -176,11 +176,11 @@ export class Game extends EventEmitter {
 		if (this.phase !== RoundPhase.DRAWING) {
 			return;
 		}
-		this.phase = RoundPhase.ROUNDSUMMARY;
+		this.phase = RoundPhase.ROUND_SUMMARY;
 		this.#clearTimer();
 		this.phaseEndsAt = Date.now() + SUMMARY_DURATION_MS;
 
-		this.emit(WsEvent.ENDROUND, {
+		this.emit(WsEvent.END_ROUND, {
 			lobbyId: this.lobbyId,
 			reason,
 			word: this.word,
