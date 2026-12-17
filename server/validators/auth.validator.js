@@ -1,4 +1,4 @@
-import { body, validationResult } from "express-validator";
+import { body, header, validationResult } from "express-validator";
 
 // TODO: add length checks to both, not agreed upon yet
 const createLoginValidationChain = () =>
@@ -34,6 +34,13 @@ const createTokenValidatorChain = (tokenName) =>
 		.isString()
 		.notEmpty()
 		.withMessage(`Valid ${tokenName} must be provided`);
+
+const createAuthorizationValidatorChain = () =>
+	header("authorization")
+		.exists()
+		.isString()
+		.notEmpty()
+		.withMessage("Authorization header must be provided");
 
 // TODO: consider exporting it to a more general validator template for reusability
 const validationFailureHandler = (req, res, next) => {
@@ -71,9 +78,15 @@ const validateTokenRefreshData = [
 	validationFailureHandler,
 ];
 
+const validateAuthorization = [
+	createAuthorizationValidatorChain(),
+	validationFailureHandler,
+];
+
 export {
 	createLoginValidationChain,
 	createSecretValidatorChain,
+	validateAuthorization,
 	validateTokenRefreshData,
 	validateTokenValidationData,
 	validateUserCreationData,
