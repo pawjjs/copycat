@@ -14,6 +14,7 @@ export async function leaveLobby(req, res) {
 
 	res.json({
 		message: `User ${result.leftUser.nickname} left the lobby`,
-		leftUser: result.leftUser,
+		nickname: result.leftUser.nickname,
+		userId: result.leftUser.id,
 	});
 }
