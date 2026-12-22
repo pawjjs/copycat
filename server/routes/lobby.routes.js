@@ -18,7 +18,9 @@ const router = Router();
  *       400:
  *         description: Bad request
  */
-router.get("/", authRoute, lobbyController.getLobbies);
+router.get("/",
+    //authRoute,
+    lobbyController.getLobbies);
 
 /**
  * @openapi

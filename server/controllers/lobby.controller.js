@@ -2,7 +2,12 @@ import * as lobbyService from "../services/lobby.service.js";
 
 export async function getLobbies(_req, res) {
 	const lobbies = await lobbyService.getAllLobbies();
-	res.json(lobbies);
+	res.json(lobbies.map((lobby) => (
+		{
+		id: lobby.id,
+		status: lobby.status,
+		playersCount: lobby.users.length,
+	})));
 }
 
 export async function getLobby(req, res) {
@@ -12,13 +17,20 @@ export async function getLobby(req, res) {
 	if (!lobby) {
 		return res.status(404).json({ error: "Lobby not found" });
 	}
-	res.json(lobby);
+	res.json({
+		id: lobby.id,
+		status: lobby.status,
+		playersCount: lobby.users.length,
+	});
 }
 
 export async function createLobby(_req, res) {
 	const lobby = await lobbyService.createLobby();
 
-	res.status(201).json(lobby);
+	res.status(201).json({
+		id: lobby.id,
+		status: lobby.status,
+	});
 }
 
 export async function joinLobby(req, res) {
@@ -32,8 +44,9 @@ export async function joinLobby(req, res) {
 
 	res.json({
 		message: `Player ${result.joinedUser.nickname} joined lobby: ${lobbyId}`,
-		joinedUser: result.joinedUser,
-		lobby: result.lobby,
+		userId: result.joinedUser.id,
+		nickname: result.joinedUser.nickname,
+		lobbyId: lobbyId
 	});
 }
 
@@ -49,8 +62,9 @@ export async function kickFromLobby(req, res) {
 
 	res.json({
 		message: `User ${result.kickedUser.nickname} was kicked from lobby ${lobbyId}`,
-		kickedUser: result.kickedUser,
-		lobby: result.lobby,
+		userId: result.kickedUser.id,
+		nickname: result.kickedUser.nickname,
+		lobbyId: lobbyId
 	});
 }
 
@@ -64,7 +78,7 @@ export async function deleteLobby(req, res) {
 
 	res.json({
 		message: `Lobby ${lobbyId} was deleted`,
-		lobby: deletedLobby,
+		lobbyId: lobbyId,
 	});
 }
 
@@ -78,5 +92,6 @@ export async function startGame(req, res) {
 
 	res.json({
 		message: `Game started in lobby ${lobbyId}`,
+		lobbyId: lobbyId,
 	});
 }
