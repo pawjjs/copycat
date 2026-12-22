@@ -31,6 +31,10 @@ const sendJson = (ws, type, payload) => {
     }
 };
 
+const sendError = (ws, message) => {
+    sendJson(ws, WsEvent.ERROR, { message });
+};
+
 const handleConnection = (ws, req) => {
     const userId = req.user.id;
 
@@ -40,8 +44,10 @@ const handleConnection = (ws, req) => {
     }
 
     clients.set(userId, ws);
-    ws.send(JSON.stringify({type: WsEvent.CONNECTED, payload: {userId}}));
+    sendJson(ws, WsEvent.CONNECTED, { userId });
 
+
+    // TODO: Extract this code
     ws.on("message", (rawMessage) => {
         let data;
         try {
@@ -58,15 +64,10 @@ const handleConnection = (ws, req) => {
 
         switch (data.type) {
             case WsEvent.CHAT_MESSAGE: {
-                const client = clients.get(data.to);
-                if (client && client.readyState === WebSocket.OPEN) {
-                    client.send(
-                        JSON.stringify({
-                            type: WsEvent.CHAT_MESSAGE,
-                            payload: {from: userId, content: data.content},
-                        }),
-                    );
-                }
+                sendToUser(data.to, WsEvent.CHAT_MESSAGE, {
+                    from: userId,
+                    content: data.content,
+                });
                 break;
             }
 
@@ -77,23 +78,13 @@ const handleConnection = (ws, req) => {
                     data.content,
                 );
                 if (result.error) {
-                    ws.send(
-                        JSON.stringify({
-                            type: WsEvent.ERROR,
-                            payload: {message: result.error},
-                        }),
-                    );
+                    sendError(ws, result.error);
                 }
                 break;
             }
 
             default: {
-                ws.send(
-                    JSON.stringify({
-                        type: WsEvent.ERROR,
-                        payload: {message: `Unknown event type: ${data.type}`},
-                    }),
-                );
+                sendError(ws, `Unknown event type: ${data.type}`);
             }
         }
     });
@@ -113,6 +104,7 @@ export function initWebSocket(httpServer) {
         noServer: true,
     });
 
+    // TODO: Extract this code
     httpServer.on("upgrade", (req, socket, head) => {
         const token = req.headers["sec-websocket-protocol"]?.split(",")[0]?.trim();
 
