@@ -15,18 +15,19 @@ const rejectUpgrade = (socket, statusCode, message) => {
 
 export const sendToUser = (userId, type, payload) => {
     const client = clients.get(userId);
-    if (client && client.readyState === WebSocket.OPEN) {
-        client.send(JSON.stringify({type, payload}));
-    }
+    sendJson(client, type, payload);
 };
 
 export const sendToLobby = (players, type, payload) => {
-    const frame = JSON.stringify({type, payload});
     for (const player of players) {
         const client = clients.get(player.id);
-        if (client && client.readyState === WebSocket.OPEN) {
-            client.send(frame);
-        }
+        sendJson(client, type, payload);
+    }
+};
+
+const sendJson = (ws, type, payload) => {
+    if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type, payload }));
     }
 };
 
