@@ -97,7 +97,7 @@ const generateWsToken = (userId, expirationTime = "30000ms") => {
 			jti: crypto.randomUUID(),
 		},
 		jwt_secret,
-		{ expiresIn: expirationTime }, //time in seconds
+		{ expiresIn: expirationTime },
 	);
 	return { ws_token };
 };

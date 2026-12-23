@@ -37,6 +37,14 @@ const sendError = (ws, message) => {
     sendJson(ws, WsEvent.ERROR, { message });
 };
 
+const deleteExpiredBlackListedTokens = () => {
+    const now = Date.now();
+    for (const [jti, expiresAt] of blackListedTokens) {
+        if (expiresAt > now) break;
+        blackListedTokens.delete(jti);
+    }
+}
+
 const authenticateUpgrade = (req) => {
     const token = req.headers["sec-websocket-protocol"]?.split(",")[0]?.trim();
 
@@ -51,11 +59,8 @@ const authenticateUpgrade = (req) => {
         const status = e.status || 401;
         return {status: status, message: status === 401 ? "Unauthorized" : "Bad Request"};
     }
-    const now = Date.now();
-    for (const [jti, expiresAt] of blackListedTokens) {
-        if (expiresAt > now) break;
-        blackListedTokens.delete(jti);
-    }
+
+    deleteExpiredBlackListedTokens();
 
     if (
         decodedToken.type !== "ws" ||
