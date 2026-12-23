@@ -80,18 +80,20 @@ const upgradeConnection = (webSocketServer) => (req, socket, head) => {
     });
 }
 
-const routeMessage = (ws, userId, rawMessage) => {
-    let data;
+const parseMessage = (rawMessage) => {
     try {
-        data = JSON.parse(rawMessage.toString());
+        return JSON.parse(rawMessage.toString());
     } catch {
-        ws.send(
-            JSON.stringify({
-                type: WsEvent.ERROR,
-                payload: {message: "Invalid JSON"},
-            }),
-        );
-        return;
+        return null;
+    }
+};
+
+const routeMessage = (ws, userId, rawMessage) => {
+    const data = parseMessage(rawMessage);
+
+    if(!data) {
+        sendError(ws, "Invalid JSON");
+        return
     }
 
     switch (data.type) {
@@ -147,7 +149,7 @@ export function initWebSocket(httpServer) {
         noServer: true,
     });
 
-    httpServer.on("upgrade", upgradeConnection(webSocketServer)) ;
+    httpServer.on("upgrade", upgradeConnection(webSocketServer));
 
     webSocketServer.on("connection", registerClient);
 }
