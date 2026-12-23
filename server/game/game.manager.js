@@ -6,14 +6,14 @@ import { Game } from "./game.js";
 
 const activeGames = new Map();
 
-export function createGame(lobbyId, players) {
+export const createGame = (lobbyId, players) => {
 	const game = new Game(lobbyId, players);
 	activeGames.set(lobbyId, game);
 	bindGameEvents(game);
 	return game;
 }
 
-async function endGame (game, payload) {
+const endGame = async (game, payload) => {
 	try {
 		sendToLobby(game.players, WsEvent.END_GAME, payload);
 	} finally {
@@ -26,7 +26,7 @@ async function endGame (game, payload) {
 	}
 }
 
-export function bindGameEvents(game) {
+export const bindGameEvents = (game) => {
 	game.on(WsEvent.START_ROUND, (payload) => {
 		sendToLobby(game.players, WsEvent.START_ROUND, payload);
 	});
@@ -58,7 +58,7 @@ export function bindGameEvents(game) {
 	});
 }
 
-export function submitGuess(lobbyId, userId, content) {
+export const submitGuess = (lobbyId, userId, content) => {
 	const game = activeGames.get(lobbyId);
 	if (!game) {
 		return { error: "Game not found" };
