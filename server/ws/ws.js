@@ -38,7 +38,7 @@ const sendError = (ws, message) => {
 };
 
 const deleteExpiredBlackListedTokens = () => {
-    const now = Date.now();
+    const now = Math.floor(Date.now() / 1000); //expiresAt is in seconds but Date.now() is in miliseconds
     for (const [jti, expiresAt] of blackListedTokens) {
         if (expiresAt > now) break;
         blackListedTokens.delete(jti);
@@ -57,7 +57,7 @@ const authenticateUpgrade = (req) => {
         decodedToken = jwt.verify(token, jwt_secret);
     } catch (e) {
         const status = e.status || 401;
-        return {status: status, message: status === 401 ? "Unauthorized" : "Bad Request"};
+        return {status, message: status === 401 ? "Unauthorized" : "Bad Request"};
     }
 
     deleteExpiredBlackListedTokens();
@@ -70,7 +70,7 @@ const authenticateUpgrade = (req) => {
     ) {
         return {status: 401, message: "Unauthorized"};
     }
-    blackListedTokens.set(decodedToken.jti, decodedToken.exp); //exp is in miliseconds
+    blackListedTokens.set(decodedToken.jti, decodedToken.exp); //exp is in seconds
     return {user: decodedToken};
 }
 
