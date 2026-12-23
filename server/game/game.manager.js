@@ -13,9 +13,22 @@ export function createGame(lobbyId, players) {
 	return game;
 }
 
+async function endGame (game, payload) {
+	try {
+		sendToLobby(game.players, WsEvent.END_GAME, payload);
+	} finally {
+		activeGames.delete(game.lobbyId);
+		try {
+			await lobbyService.updateLobbyStatus(game.lobbyId, LobbyState.FINISHED);
+		} catch (err) {
+			console.error(`Failed to mark lobby ${game.lobbyId} as finished:`, err);
+		}
+	}
+}
+
 export function bindGameEvents(game) {
 	game.on(WsEvent.START_ROUND, (payload) => {
-		sendToLobby(game.players, WsEvent.STARTROUND, payload);
+		sendToLobby(game.players, WsEvent.START_ROUND, payload);
 	});
 
 	game.on(WsEvent.SECRET_WORD, ({ userId, word }) => {
@@ -36,17 +49,8 @@ export function bindGameEvents(game) {
 		sendToLobby(game.players, WsEvent.END_ROUND, payload);
 	});
 
-	game.on(WsEvent.END_GAME, async (payload) => {
-		try {
-			sendToLobby(game.players, WsEvent.END_GAME, payload);
-		} finally {
-			endGame(game.lobbyId);
-			try {
-				await lobbyService.updateLobbyStatus(game.lobbyId, LobbyState.FINISHED);
-			} catch (err) {
-				console.error(`Failed to mark lobby ${game.lobbyId} as finished:`, err);
-			}
-		}
+	game.on(WsEvent.END_GAME, (payload) => {
+		endGame(game, payload);
 	});
 
 	game.on(WsEvent.ERROR, ({ userId, message }) => {
@@ -62,8 +66,4 @@ export function submitGuess(lobbyId, userId, content) {
 
 	game.emit(WsEvent.GUESS, { userId, content });
 	return { ok: true };
-}
-
-export function endGame(lobbyId) {
-	activeGames.delete(lobbyId);
 }
