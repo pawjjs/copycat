@@ -3,8 +3,6 @@ import { createGame } from "../game/game.manager.js";
 import * as lobbyRepo from "../repositories/lobby.repository.js";
 import * as userRepo from "../repositories/user.repository.js";
 
-const VALID_LOBBY_STATES = new Set(Object.values(LobbyState));
-
 export async function getAllLobbies() {
 	return await lobbyRepo.findAll();
 }
@@ -24,6 +22,9 @@ export async function joinLobby(lobbyId, userId) {
 	if (!lobby) {
 		return { error: "Lobby not found", status: 404 };
 	}
+	if (lobby.status !== LobbyState.WAITING) {
+		return { error: "Cannot join a lobby that is not waiting for players", status: 409 };
+	}
 	if (!user) {
 		return { error: "User not found", status: 404 };
 	}
@@ -32,9 +33,13 @@ export async function joinLobby(lobbyId, userId) {
 	}
 
 	const updatedLobby = await lobbyRepo.assignUserToLobby(lobbyId, userId);
+
+	if(!updatedLobby) {
+		return {error: "Failed to join lobby", status: 409};
+	}
+
 	return {
 		joinedUser: { id: user.id, nickname: user.nickname },
-		lobby: updatedLobby,
 	};
 }
 
@@ -110,7 +115,7 @@ export async function startLobbyGame(lobbyId) {
 }
 
 export async function updateLobbyStatus(lobbyId, status) {
-	if (!VALID_LOBBY_STATES.has(status)) {
+	if (!Object.values(LobbyState).includes(status)) {
 		return { error: `Invalid lobby status: ${status}`, status: 400 };
 	}
 
