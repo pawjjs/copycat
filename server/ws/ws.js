@@ -5,6 +5,8 @@ import {WsEvent} from "../enums/wsEvents.enum.js";
 import * as gameManager from "../game/game.manager.js";
 
 const clients = new Map();
+const blackListedTokens = new Map();
+const {jwt_secret} = getEnv("JWT");
 
 const rejectUpgrade = (socket, statusCode, message) => {
     socket.write(
@@ -35,7 +37,50 @@ const sendError = (ws, message) => {
     sendJson(ws, WsEvent.ERROR, { message });
 };
 
-const handleConnection = (ws, req) => {
+const upgradeConnection = (webSocketServer) => (req, socket, head) => {
+    const token = req.headers["sec-websocket-protocol"]?.split(",")[0]?.trim();
+
+    if (!token) {
+        rejectUpgrade(socket, 401, "Unauthorized");
+        return;
+    }
+
+    let decodedToken;
+    try {
+        decodedToken = jwt.verify(token, jwt_secret);
+    } catch (e) {
+        const status = e.status || 401;
+        rejectUpgrade(
+            socket,
+            status,
+            status === 401 ? "Unauthorized" : "Bad Request",
+        );
+        return;
+    }
+    const now = Date.now();
+    for (const [jti, expiresAt] of blackListedTokens) {
+        if (expiresAt > now) break;
+        blackListedTokens.delete(jti);
+    }
+
+    if (
+        decodedToken.type !== "ws" ||
+        !decodedToken.id ||
+        !decodedToken.jti ||
+        blackListedTokens.has(decodedToken.jti)
+    ) {
+        rejectUpgrade(socket, 401, "Unauthorized");
+        return;
+    }
+    blackListedTokens.set(decodedToken.jti, decodedToken.exp * 1000); //from sec to millisecond so  *1000
+    req.user = decodedToken;
+
+    webSocketServer.handleUpgrade(req, socket, head, (ws) => {
+        webSocketServer.emit("connection", ws, req);
+    });
+}
+
+const registerClient = (ws, req) => {
     const userId = req.user.id;
 
     if (clients.get(userId)?.readyState === WebSocket.OPEN) {
@@ -97,56 +142,11 @@ const handleConnection = (ws, req) => {
 };
 
 export function initWebSocket(httpServer) {
-    const {jwt_secret} = getEnv("JWT");
-    const blackListedTokens = new Map();
-
     const webSocketServer = new WebSocketServer({
         noServer: true,
     });
 
-    // TODO: Extract this code
-    httpServer.on("upgrade", (req, socket, head) => {
-        const token = req.headers["sec-websocket-protocol"]?.split(",")[0]?.trim();
+    httpServer.on("upgrade", upgradeConnection(webSocketServer)) ;
 
-        if (!token) {
-            rejectUpgrade(socket, 401, "Unauthorized");
-            return;
-        }
-
-        let decodedToken;
-        try {
-            decodedToken = jwt.verify(token, jwt_secret);
-        } catch (e) {
-            const status = e.status || 401;
-            rejectUpgrade(
-                socket,
-                status,
-                status === 401 ? "Unauthorized" : "Bad Request",
-            );
-            return;
-        }
-        const now = Date.now();
-        for (const [jti, expiresAt] of blackListedTokens) {
-            if (expiresAt > now) break;
-            blackListedTokens.delete(jti);
-        }
-
-        if (
-            decodedToken.type !== "ws" ||
-            !decodedToken.id ||
-            !decodedToken.jti ||
-            blackListedTokens.has(decodedToken.jti)
-        ) {
-            rejectUpgrade(socket, 401, "Unauthorized");
-            return;
-        }
-        blackListedTokens.set(decodedToken.jti, decodedToken.exp * 1000); //from sec to millisecond so  *1000
-        req.user = decodedToken;
-
-        webSocketServer.handleUpgrade(req, socket, head, (ws) => {
-            webSocketServer.emit("connection", ws, req);
-        });
-    });
-
-    webSocketServer.on("connection", handleConnection);
+    webSocketServer.on("connection", registerClient);
 }
