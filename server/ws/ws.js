@@ -65,7 +65,7 @@ const authenticateUpgrade = (req) => {
     ) {
         return {status: 401, message: "Unauthorized"};
     }
-    blackListedTokens.set(decodedToken.jti, decodedToken.exp * 1000); //from sec to millisecond so  *1000
+    blackListedTokens.set(decodedToken.jti, decodedToken.exp); //exp is in miliseconds
     return {user: decodedToken};
 }
 
