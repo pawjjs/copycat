@@ -103,20 +103,20 @@ const generateWsToken = (userId, expirationTime = "30s") => {
 };
 
 const decodeToken = (token) => {
-    try {
-        const { jwt_secret } = getEnv("JWT");
-        return jwt.verify(token, jwt_secret);
-    } catch (_e) {
-        throw Object.assign(new Error("Invalid token."), {
-            status: 401,
-        });
-    }
+	try {
+		const { jwt_secret } = getEnv("JWT");
+		return jwt.verify(token, jwt_secret);
+	} catch (_e) {
+		throw Object.assign(new Error("Invalid token."), {
+			status: 401,
+		});
+	}
 };
 
 export {
 	decodeToken,
-    generateWsToken,
 	generateTokenPair,
+	generateWsToken,
 	login,
 	register,
 	validateTokenSignature,

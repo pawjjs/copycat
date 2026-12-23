@@ -11,7 +11,7 @@ export const createGame = (lobbyId, players) => {
 	activeGames.set(lobbyId, game);
 	bindGameEvents(game);
 	return game;
-}
+};
 
 const endGame = async (game, payload) => {
 	try {
@@ -24,7 +24,7 @@ const endGame = async (game, payload) => {
 			console.error(`Failed to mark lobby ${game.lobbyId} as finished:`, err);
 		}
 	}
-}
+};
 
 export const bindGameEvents = (game) => {
 	game.on(WsEvent.START_ROUND, (payload) => {
@@ -56,7 +56,7 @@ export const bindGameEvents = (game) => {
 	game.on(WsEvent.ERROR, ({ userId, message }) => {
 		sendToUser(userId, WsEvent.ERROR, { message });
 	});
-}
+};
 
 export const submitGuess = (lobbyId, userId, content) => {
 	const game = activeGames.get(lobbyId);
@@ -66,4 +66,4 @@ export const submitGuess = (lobbyId, userId, content) => {
 
 	game.emit(WsEvent.GUESS, { userId, content });
 	return { ok: true };
-}
+};

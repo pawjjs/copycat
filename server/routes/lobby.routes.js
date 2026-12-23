@@ -1,7 +1,10 @@
 import { Router } from "express";
 import { authRoute } from "../controllers/auth.controller.js";
 import * as lobbyController from "../controllers/lobby.controller.js";
-import { validateLobbyAndUserId, validateLobbyId} from "../validators/lobby.validator.js";
+import {
+	validateLobbyAndUserId,
+	validateLobbyId,
+} from "../validators/lobby.validator.js";
 
 const router = Router();
 
@@ -18,9 +21,11 @@ const router = Router();
  *       400:
  *         description: Bad request
  */
-router.get("/",
-    //authRoute,
-    lobbyController.getLobbies);
+router.get(
+	"/",
+	//authRoute,
+	lobbyController.getLobbies,
+);
 
 /**
  * @openapi
@@ -136,7 +141,11 @@ router.post("/:id/join", validateLobbyAndUserId, lobbyController.joinLobby);
  *       404:
  *         description: Not found
  */
-router.delete("/:id/kick", validateLobbyAndUserId, lobbyController.kickFromLobby);
+router.delete(
+	"/:id/kick",
+	validateLobbyAndUserId,
+	lobbyController.kickFromLobby,
+);
 
 /**
  * @openapi

@@ -1,5 +1,5 @@
 import { body, header } from "express-validator";
-import {validationFailureHandler} from "./validator.js";
+import { validationFailureHandler } from "./validator.js";
 
 // TODO: add length checks to both, not agreed upon yet
 const createLoginValidationChain = () =>

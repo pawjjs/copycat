@@ -23,7 +23,10 @@ export async function joinLobby(lobbyId, userId) {
 		return { error: "Lobby not found", status: 404 };
 	}
 	if (lobby.status !== LobbyState.WAITING) {
-		return { error: "Cannot join a lobby that is not waiting for players", status: 409 };
+		return {
+			error: "Cannot join a lobby that is not waiting for players",
+			status: 409,
+		};
 	}
 	if (!user) {
 		return { error: "User not found", status: 404 };
@@ -34,8 +37,8 @@ export async function joinLobby(lobbyId, userId) {
 
 	const updatedLobby = await lobbyRepo.assignUserToLobby(lobbyId, userId);
 
-	if(!updatedLobby) {
-		return {error: "Failed to join lobby", status: 409};
+	if (!updatedLobby) {
+		return { error: "Failed to join lobby", status: 409 };
 	}
 
 	return {

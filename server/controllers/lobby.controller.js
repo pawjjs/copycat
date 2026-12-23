@@ -2,12 +2,13 @@ import * as lobbyService from "../services/lobby.service.js";
 
 export async function getLobbies(_req, res) {
 	const lobbies = await lobbyService.getAllLobbies();
-	res.json(lobbies.map((lobby) => (
-		{
-		id: lobby.id,
-		status: lobby.status,
-		playersCount: lobby.users.length,
-	})));
+	res.json(
+		lobbies.map((lobby) => ({
+			id: lobby.id,
+			status: lobby.status,
+			playersCount: lobby.users.length,
+		})),
+	);
 }
 
 export async function getLobby(req, res) {
@@ -46,14 +47,13 @@ export async function joinLobby(req, res) {
 		message: `Player ${result.joinedUser.nickname} joined lobby: ${lobbyId}`,
 		userId: result.joinedUser.id,
 		nickname: result.joinedUser.nickname,
-		lobbyId: lobbyId
+		lobbyId: lobbyId,
 	});
 }
 
 export async function kickFromLobby(req, res) {
 	const lobbyId = parseInt(req.params.id, 10);
 	const userId = req.body?.userId;
-
 
 	const result = await lobbyService.kickUserFromLobby(lobbyId, userId);
 	if (result.error) {
@@ -64,7 +64,7 @@ export async function kickFromLobby(req, res) {
 		message: `User ${result.kickedUser.nickname} was kicked from lobby ${lobbyId}`,
 		userId: result.kickedUser.id,
 		nickname: result.kickedUser.nickname,
-		lobbyId: lobbyId
+		lobbyId: lobbyId,
 	});
 }
 
