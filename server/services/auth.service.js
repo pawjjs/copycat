@@ -87,6 +87,21 @@ const validateTokenSignature = (token) => {
 	}
 };
 
+const generateWsToken = (userId, expirationTime = "30s") => {
+	// TODO: needs to be 30s, every other option is dev
+	const { jwt_secret } = getEnv("JWT");
+	const ws_token = jwt.sign(
+		{
+			id: userId,
+			type: "ws",
+			jti: crypto.randomUUID(),
+		},
+		jwt_secret,
+		{ expiresIn: expirationTime },
+	);
+	return { ws_token };
+};
+
 const decodeToken = (token) => {
 	try {
 		const { jwt_secret } = getEnv("JWT");
@@ -101,6 +116,7 @@ const decodeToken = (token) => {
 export {
 	decodeToken,
 	generateTokenPair,
+	generateWsToken,
 	login,
 	register,
 	validateTokenSignature,

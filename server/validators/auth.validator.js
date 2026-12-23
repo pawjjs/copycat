@@ -1,4 +1,5 @@
-import { body, header, validationResult } from "express-validator";
+import { body, header } from "express-validator";
+import { validationFailureHandler } from "./validator.js";
 
 // TODO: add length checks to both, not agreed upon yet
 const createLoginValidationChain = () =>
@@ -41,17 +42,6 @@ const createAuthorizationValidatorChain = () =>
 		.isString()
 		.notEmpty()
 		.withMessage("Authorization header must be provided");
-
-// TODO: consider exporting it to a more general validator template for reusability
-const validationFailureHandler = (req, res, next) => {
-	const validationErrors = validationResult(req);
-	if (!validationErrors.isEmpty()) {
-		// Not too wise to be returning all the validation errors on login
-		return res.status(400).json({ message: "Bad request" });
-	}
-
-	next();
-};
 
 const validateUserCredentials = [
 	createLoginValidationChain(),

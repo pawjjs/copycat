@@ -82,6 +82,17 @@ const refreshTokens = (req, res) => {
 	}
 };
 
+const issueWsToken = (req, res) => {
+	try {
+		const tokenData = authService.generateWsToken(req.user.id);
+		res.status(200).json(tokenData);
+	} catch (e) {
+		res
+			.status(e.status || 500)
+			.json({ error: !e.status ? "Internal server error." : e.message });
+	}
+};
+
 const authMiddleware = (req, res, next) => {
 	const { authorization } = req.headers;
 
@@ -101,4 +112,11 @@ const authMiddleware = (req, res, next) => {
 
 const authRoute = [validateAuthorization, authMiddleware];
 
-export { authRoute, login, refreshTokens, register, validateTokens };
+export {
+	authRoute,
+	issueWsToken,
+	login,
+	refreshTokens,
+	register,
+	validateTokens,
+};
