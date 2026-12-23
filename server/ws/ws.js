@@ -37,12 +37,11 @@ const sendError = (ws, message) => {
     sendJson(ws, WsEvent.ERROR, { message });
 };
 
-const upgradeConnection = (webSocketServer) => (req, socket, head) => {
+const authenticateUpgrade = (req) => {
     const token = req.headers["sec-websocket-protocol"]?.split(",")[0]?.trim();
 
     if (!token) {
-        rejectUpgrade(socket, 401, "Unauthorized");
-        return;
+        return {status: 401, message: "Unauthorized"};
     }
 
     let decodedToken;
@@ -50,12 +49,7 @@ const upgradeConnection = (webSocketServer) => (req, socket, head) => {
         decodedToken = jwt.verify(token, jwt_secret);
     } catch (e) {
         const status = e.status || 401;
-        rejectUpgrade(
-            socket,
-            status,
-            status === 401 ? "Unauthorized" : "Bad Request",
-        );
-        return;
+        return {status: status, message: status === 401 ? "Unauthorized" : "Bad Request"};
     }
     const now = Date.now();
     for (const [jti, expiresAt] of blackListedTokens) {
@@ -69,16 +63,27 @@ const upgradeConnection = (webSocketServer) => (req, socket, head) => {
         !decodedToken.jti ||
         blackListedTokens.has(decodedToken.jti)
     ) {
-        rejectUpgrade(socket, 401, "Unauthorized");
-        return;
+        return {status: 401, message: "Unauthorized"};
     }
     blackListedTokens.set(decodedToken.jti, decodedToken.exp * 1000); //from sec to millisecond so  *1000
-    req.user = decodedToken;
+    return {user: decodedToken};
+}
+
+const upgradeConnection = (webSocketServer) => (req, socket, head) => {
+
+    const auth = authenticateUpgrade(req);
+
+    if(!auth.user){
+        rejectUpgrade(socket, auth.status, auth.message);
+        return;
+    }
+
+    req.user = auth.user;
 
     webSocketServer.handleUpgrade(req, socket, head, (ws) => {
         webSocketServer.emit("connection", ws, req);
     });
-}
+};
 
 const parseMessage = (rawMessage) => {
     try {
