@@ -80,6 +80,47 @@ const upgradeConnection = (webSocketServer) => (req, socket, head) => {
     });
 }
 
+const routeMessage = (ws, userId, rawMessage) => {
+    let data;
+    try {
+        data = JSON.parse(rawMessage.toString());
+    } catch {
+        ws.send(
+            JSON.stringify({
+                type: WsEvent.ERROR,
+                payload: {message: "Invalid JSON"},
+            }),
+        );
+        return;
+    }
+
+    switch (data.type) {
+        case WsEvent.CHAT_MESSAGE: {
+            sendToUser(data.to, WsEvent.CHAT_MESSAGE, {
+                from: userId,
+                content: data.content,
+            });
+            break;
+        }
+
+        case WsEvent.GUESS: {
+            const result = gameManager.submitGuess(
+                data.lobbyId,
+                userId,
+                data.content,
+            );
+            if (result.error) {
+                sendError(ws, result.error);
+            }
+            break;
+        }
+
+        default: {
+            sendError(ws, `Unknown event type: ${data.type}`);
+        }
+    }
+}
+
 const registerClient = (ws, req) => {
     const userId = req.user.id;
 
@@ -92,47 +133,7 @@ const registerClient = (ws, req) => {
     sendJson(ws, WsEvent.CONNECTED, { userId });
 
 
-    // TODO: Extract this code
-    ws.on("message", (rawMessage) => {
-        let data;
-        try {
-            data = JSON.parse(rawMessage.toString());
-        } catch {
-            ws.send(
-                JSON.stringify({
-                    type: WsEvent.ERROR,
-                    payload: {message: "Invalid JSON"},
-                }),
-            );
-            return;
-        }
-
-        switch (data.type) {
-            case WsEvent.CHAT_MESSAGE: {
-                sendToUser(data.to, WsEvent.CHAT_MESSAGE, {
-                    from: userId,
-                    content: data.content,
-                });
-                break;
-            }
-
-            case WsEvent.GUESS: {
-                const result = gameManager.submitGuess(
-                    data.lobbyId,
-                    userId,
-                    data.content,
-                );
-                if (result.error) {
-                    sendError(ws, result.error);
-                }
-                break;
-            }
-
-            default: {
-                sendError(ws, `Unknown event type: ${data.type}`);
-            }
-        }
-    });
+    ws.on("message", (rawMessage) => routeMessage(ws, userId, rawMessage));
 
     ws.on("close", () => {
         if (clients.get(userId) === ws) {
